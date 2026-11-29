@@ -813,6 +813,7 @@ body.light{--purple:#8a5fb8;}
 .sn-count{order:3;font-family:var(--fb);font-size:13px;font-weight:600;color:var(--dim);letter-spacing:0;}
 .sn-chev{order:4;font-size:13px;color:var(--dim);transition:transform .2s;display:inline-block;}
 .sn-chev.open{transform:rotate(90deg);}
+.vmcp{margin-top:10px;background:rgba(0,0,0,.35);border:1px solid var(--border,rgba(255,255,255,.12));border-radius:16px;padding:12px;}.vmcp-h{font-size:12px;color:var(--dim);text-align:center;margin-bottom:8px;}.vmcp-g{display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto auto;align-items:center;gap:4px;}.vmcp-c{text-align:center;}.vmcp-l{font-size:12px;}.vmcp-v{display:flex;align-items:baseline;justify-content:center;gap:2px;}.vmcp-v input{width:64px;font-size:30px;font-family:var(--fd);text-align:center;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.2);border-radius:0;padding:2px 0;color:var(--text);}.vmcp-v span{font-size:14px;color:var(--dim);}.vmcp-x{display:flex;justify-content:center;}
 </style>
 </head>
 <body>
@@ -3893,7 +3894,7 @@ function renderVmc(){
   var el=g('vmc-root');if(!el)return;
   var V=vmcD(),F=V.filtres.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');}),M=V.mesures.slice().sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
   var last=F[0],t=vmcTask(),td=tod(),iv=parseInt(V.interval,10)||3;
-  var next=t?t.date:(last?(function(){var d=new Date(last.date);d.setMonth(d.getMonth()+iv);return isoD(d);})():'');
+  var next=(t&&!(last&&t.date<last.date))?t.date:(last?(function(){var d=new Date(last.date);d.setMonth(d.getMonth()+iv);return isoD(d);})():'');
   var dn=next?Math.round((new Date(next)-new Date(td))/864e5):null,col=dn==null?'var(--dim)':dn<0?'var(--red)':dn<=14?'var(--amber)':'var(--green)';
   var y1=new Date();y1.setFullYear(y1.getFullYear()-1);var c12=0,n12=0;F.forEach(function(f){if(new Date(f.date)>=y1){n12++;c12+=parseFloat(f.prix)||0;}});
   var h='<div class="card" style="padding:16px;margin-bottom:12px;"><div class="stit" style="margin-top:0;">&#127788; Filtres</div>'
@@ -3923,10 +3924,12 @@ function renderVmc(){
       h+='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;margin-top:8px;">'+fl+'<line x1="0" x2="'+W+'" y1="'+Y(75).toFixed(1)+'" y2="'+Y(75).toFixed(1)+'" stroke="var(--green)" opacity=".25"/><polyline points="'+pts+'" fill="none" stroke="var(--copper)" stroke-width="2"/>'+effs.map(function(x){return '<circle cx="'+X(x.m.date).toFixed(1)+'" cy="'+Y(x.e).toFixed(1)+'" r="3" fill="'+ecol(x.e)+'"/>';}).join('')+'</svg><div class="mc-note">Pointillés : changements de filtres · ligne verte : 75 %</div>';}
   } else h+='<div class="mc-note">Aucune mesure pour l’instant. Ajoutez des températures pour suivre le rendement.</div>';
   h+='<details class="p2-det"><summary style="margin-top:12px;"><span class="bs" style="display:inline-block;padding:8px 12px;">+ Nouvelle mesure</span></summary>'
-    +'<div class="fgrid fg2" style="margin-top:10px;"><div><label class="flbl">Date</label><input type="date" id="vmc-md" value="'+td+'"></div><div><label class="flbl">Vitesse / mode</label><input id="vmc-mv" placeholder="ex. vitesse 2"></div></div>'
-    +'<div class="mc-note" style="margin-top:8px;">Écran Atlantic (Informations › Températures) : haut droite = air neuf, bas gauche = soufflé, bas droite = extrait, haut gauche = rejeté.</div>'
-    +'<div class="fgrid fg2" style="margin-top:8px;"><div><label class="flbl">&#10052; Air neuf (°C)</label><input id="vmc-te" inputmode="decimal"></div><div><label class="flbl">&#10145; Air soufflé (°C)</label><input id="vmc-ts" inputmode="decimal"></div></div>'
-    +'<div class="fgrid fg2" style="margin-top:8px;"><div><label class="flbl">&#127968; Air extrait (°C)</label><input id="vmc-tx" inputmode="decimal"></div><div><label class="flbl">&#128168; Air rejeté (°C)</label><input id="vmc-tr" inputmode="decimal"></div></div>'
+    +'<div class="fgrid fg2" style="margin-top:10px;"><div><label class="flbl">Date</label><input type="date" id="vmc-md" value="'+td+'"></div><div><label class="flbl">Vitesse / mode</label><select id="vmc-mv"><option>Confort</option><option>Boost</option><option>Absence</option><option>Autre</option></select></div></div>'
+    +'<div class="vmcp"><div class="vmcp-h">Informations › Températures</div><div class="vmcp-g">'
+    +'<div class="vmcp-c"><div class="vmcp-l" style="color:#8aa0b0;">&#8598; Air rejeté</div><div class="vmcp-v"><input id="vmc-tr" inputmode="decimal" placeholder="–"><span>°C</span></div></div>'+'<div></div>'+'<div class="vmcp-c"><div class="vmcp-l" style="color:#6ab0ff;">&#8601; Air neuf</div><div class="vmcp-v"><input id="vmc-te" inputmode="decimal" placeholder="–"><span>°C</span></div></div>'
+    +'<div></div>'+'<div class="vmcp-x"><svg viewBox="0 0 80 80" width="72" height="72"><rect x="18" y="18" width="44" height="44" rx="6" fill="none" stroke="var(--dim)" stroke-width="1.5"/><path d="M24 24 L56 56 M56 24 L24 56" stroke="var(--dim)" stroke-width="1.5"/><path d="M74 6 L60 20" stroke="#6ab0ff" stroke-width="2.5" marker-end="url(#vah1)"/><path d="M20 20 L6 6" stroke="#8aa0b0" stroke-width="2.5" marker-end="url(#vah2)"/><path d="M20 60 L6 74" stroke="#ff9a5a" stroke-width="2.5" marker-end="url(#vah3)"/><path d="M74 74 L60 60" stroke="#ffc85a" stroke-width="2.5" marker-end="url(#vah4)"/><defs><marker id="vah1" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#6ab0ff"/></marker><marker id="vah2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#8aa0b0"/></marker><marker id="vah3" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#ff9a5a"/></marker><marker id="vah4" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#ffc85a"/></marker></defs></svg></div>'+'<div></div>'
+    +'<div class="vmcp-c"><div class="vmcp-l" style="color:#ff9a5a;">&#8601; Air soufflé</div><div class="vmcp-v"><input id="vmc-ts" inputmode="decimal" placeholder="–"><span>°C</span></div></div>'+'<div></div>'+'<div class="vmcp-c"><div class="vmcp-l" style="color:#ffc85a;">&#8598; Air extrait</div><div class="vmcp-v"><input id="vmc-tx" inputmode="decimal" placeholder="–"><span>°C</span></div></div>'
+    +'</div></div>'
     +'<div class="fgrid fg2" style="margin-top:8px;"><div><label class="flbl">&#127777; Dehors réel (météo)</label><input id="vmc-tm" inputmode="decimal" value="'+vmcMeteo()+'"></div><div></div></div>'
     +'<button class="bp" style="margin-top:10px;" data-vmc="addm">Enregistrer la mesure</button>'
     +'<div class="mc-note" style="margin-top:8px;">Rendement = (soufflé − extérieur) ÷ (extrait − extérieur). Mesurez de préférence par temps froid (au moins 8 °C d’écart), VMC en marche depuis un moment, thermomètre placé à la bouche de soufflage d’une chambre et à une bouche d’extraction (cuisine ou salle de bain), et dehors près de la prise d’air.</div></details>';
@@ -4262,7 +4265,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v69';
+var APP_V='v70';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 function safeRenderAll(){try{renderAll();}catch(e){logErr((e&&e.message)+' @'+((e&&e.stack)||'').split('\n')[1]);}}
 window.addEventListener('error',function(e){logErr((e.message||'erreur')+' @'+(e.lineno||''));});
