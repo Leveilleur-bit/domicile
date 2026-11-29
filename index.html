@@ -3866,6 +3866,14 @@ try{vmcData=JSON.parse(localStorage.getItem(VMC_KEY)||'null');}catch(e){}
 function vmcD(){if(!vmcData)vmcData={ts:0,interval:3,filtres:[],mesures:[]};vmcData.filtres=vmcData.filtres||[];vmcData.mesures=vmcData.mesures||[];return vmcData;}
 function vmcSave(){var v=vmcD();v.ts=Date.now();try{localStorage.setItem(VMC_KEY,JSON.stringify(v));}catch(e){}scheduleGhPush();}
 function vmcEff(m){var te=parseFloat(m.text),ts=parseFloat(m.tsouf),tx=parseFloat(m.textr);if(isNaN(te)||isNaN(ts)||isNaN(tx)||tx-te<=0)return null;return Math.round((ts-te)/(tx-te)*100);}
+function vmcMeteo(){try{var c=JSON.parse(localStorage.getItem('domicile_wx_v1')||'null');if(c&&c.w&&c.w.current&&Date.now()-c.at<3*3600000)return String(Math.round(c.w.current.temperature_2m*10)/10);}catch(e){}return '';}
+function vmcDiag(m){
+  var te=parseFloat(m.text),ts=parseFloat(m.tsouf),tx=parseFloat(m.textr),tr=parseFloat(m.trej),tm=parseFloat(m.tmet),o=[];
+  if(!isNaN(tm)&&!isNaN(te)&&te-tm>=4)o.push('L’air neuf arrive au caisson à '+te+' °C alors qu’il fait '+tm+' °C dehors : il est réchauffé avant l’échangeur (gaine d’air neuf qui traverse un volume chauffé ou des combles, ou prise d’air mal placée). Le rendement affiché est alors calculé sur un air déjà tiède.');
+  if(!isNaN(tr)&&!isNaN(tx)&&!isNaN(te)&&!isNaN(ts)){var dExt=tx-tr,dSou=ts-te;if(dExt>0&&dSou>0&&Math.abs(dExt-dSou)>=2)o.push('Écart entre les deux flux ('+Math.round(dSou*10)/10+' °C gagnés côté soufflage, '+Math.round(dExt*10)/10+' °C perdus côté extraction) : débits déséquilibrés, filtre encrassé ou fuite possible. À faire vérifier si ça persiste.');}
+  if(!isNaN(tm)&&!isNaN(tx)&&!isNaN(ts)&&tx-tm>0){var eg=Math.round((ts-tm)/(tx-tm)*100);o.push('Gain réel par rapport à l’air extérieur : '+eg+' % (de '+tm+' °C dehors à '+ts+' °C soufflé).');}
+  return o;
+}
 function vmcTask(){return tasks.filter(function(t){return !t.done&&/filtre.*vmc|vmc.*filtre/i.test(t.name||'');}).sort(function(a,b){return (a.date||'').localeCompare(b.date||'');})[0];}
 function vmcLogFiltre(f){
   var V=vmcD();f.id=uid();V.filtres.push(f);vmcSave();
@@ -3904,7 +3912,8 @@ function renderVmc(){
   h+='<div class="card" style="padding:16px;margin-bottom:12px;"><div class="stit" style="margin-top:0;">&#127777; Performance de l’échangeur</div>';
   if(le){var dT=parseFloat(le.m.textr)-parseFloat(le.m.text);
     h+='<div style="display:flex;align-items:baseline;gap:10px;"><div style="font-family:var(--fd);font-size:40px;color:'+ecol(le.e)+';">'+le.e+' %</div><div class="mc-note">rendement le '+fd(le.m.date)+'<br>'+(le.e>=75?'Très bon':le.e>=60?'Correct, à surveiller':'Faible : vérifier filtres et échangeur')+'</div></div>'
-      +(dT<8?'<div class="mc-note" style="color:var(--amber);">Écart intérieur/extérieur faible ('+Math.round(dT)+' °C) : la mesure est peu fiable. Mesurez plutôt par temps froid.</div>':'');
+      +(dT<8?'<div class="mc-note" style="color:var(--amber);">Écart faible entre air neuf et air extrait ('+Math.round(dT)+' °C) : rendement peu fiable.</div>':'')
+      +vmcDiag(le.m).map(function(t){return '<div class="mc-note" style="margin-top:6px;">&#8226; '+eh(t)+'</div>';}).join('');
     if(effs.length>=2){var W=320,H=80,mn=Math.min.apply(null,effs.map(function(x){return x.e;}).concat([50])),mx=Math.max.apply(null,effs.map(function(x){return x.e;}).concat([95]));
       var t0=new Date(effs[0].m.date).getTime(),t1=new Date(effs[effs.length-1].m.date).getTime()||t0+1;
       var X=function(d){return 10+(new Date(d).getTime()-t0)/((t1-t0)||1)*(W-20);},Y=function(e){return H-8-(e-mn)/((mx-mn)||1)*(H-16);};
@@ -3914,11 +3923,13 @@ function renderVmc(){
   } else h+='<div class="mc-note">Aucune mesure pour l’instant. Ajoutez des températures pour suivre le rendement.</div>';
   h+='<details class="p2-det"><summary style="margin-top:12px;"><span class="bs" style="display:inline-block;padding:8px 12px;">+ Nouvelle mesure</span></summary>'
     +'<div class="fgrid fg2" style="margin-top:10px;"><div><label class="flbl">Date</label><input type="date" id="vmc-md" value="'+td+'"></div><div><label class="flbl">Vitesse / mode</label><input id="vmc-mv" placeholder="ex. vitesse 2"></div></div>'
-    +'<div class="fgrid fg2" style="margin-top:8px;"><div><label class="flbl">&#10052; Air extérieur (°C)</label><input id="vmc-te" inputmode="decimal"></div><div><label class="flbl">&#10145; Air soufflé (°C)</label><input id="vmc-ts" inputmode="decimal"></div></div>'
-    +'<div class="fgrid fg2" style="margin-top:8px;"><div><label class="flbl">&#127968; Air extrait (°C)</label><input id="vmc-tx" inputmode="decimal"></div><div><label class="flbl">&#128168; Air rejeté (°C, option)</label><input id="vmc-tr" inputmode="decimal"></div></div>'
+    +'<div class="mc-note" style="margin-top:8px;">Écran Atlantic (Informations › Températures) : haut droite = air neuf, bas gauche = soufflé, bas droite = extrait, haut gauche = rejeté.</div>'
+    +'<div class="fgrid fg2" style="margin-top:8px;"><div><label class="flbl">&#10052; Air neuf (°C)</label><input id="vmc-te" inputmode="decimal"></div><div><label class="flbl">&#10145; Air soufflé (°C)</label><input id="vmc-ts" inputmode="decimal"></div></div>'
+    +'<div class="fgrid fg2" style="margin-top:8px;"><div><label class="flbl">&#127968; Air extrait (°C)</label><input id="vmc-tx" inputmode="decimal"></div><div><label class="flbl">&#128168; Air rejeté (°C)</label><input id="vmc-tr" inputmode="decimal"></div></div>'
+    +'<div class="fgrid fg2" style="margin-top:8px;"><div><label class="flbl">&#127777; Dehors réel (météo)</label><input id="vmc-tm" inputmode="decimal" value="'+vmcMeteo()+'"></div><div></div></div>'
     +'<button class="bp" style="margin-top:10px;" data-vmc="addm">Enregistrer la mesure</button>'
     +'<div class="mc-note" style="margin-top:8px;">Rendement = (soufflé − extérieur) ÷ (extrait − extérieur). Mesurez de préférence par temps froid (au moins 8 °C d’écart), VMC en marche depuis un moment, thermomètre placé à la bouche de soufflage d’une chambre et à une bouche d’extraction (cuisine ou salle de bain), et dehors près de la prise d’air.</div></details>';
-  if(M.length){h+='<div style="margin-top:10px;">'+M.slice().reverse().map(function(m){var e=vmcEff(m);return '<div class="mc-row"><span>'+fd(m.date)+(m.vit?' <span style="color:var(--dim);">· '+eh(m.vit)+'</span>':'')+'<br><span style="font-size:11px;color:var(--dim);">ext '+m.text+' → soufflé '+m.tsouf+' · extrait '+m.textr+(m.trej!==''&&m.trej!=null?' → rejeté '+m.trej:'')+' °C</span></span><span class="v" style="display:flex;align-items:center;gap:8px;"><span style="color:'+(e==null?'var(--dim)':ecol(e))+';">'+(e==null?'–':e+' %')+'</span><button class="bi" data-vmcdelm="'+eh(m.id)+'" style="width:26px;height:26px;font-size:11px;">&#10005;</button></span></div>';}).join('')+'</div>';}
+  if(M.length){h+='<div style="margin-top:10px;">'+M.slice().reverse().map(function(m){var e=vmcEff(m);return '<div class="mc-row"><span>'+fd(m.date)+(m.vit?' <span style="color:var(--dim);">· '+eh(m.vit)+'</span>':'')+'<br><span style="font-size:11px;color:var(--dim);">neuf '+m.text+' → soufflé '+m.tsouf+' · extrait '+m.textr+(m.trej!==''&&m.trej!=null?' → rejeté '+m.trej:'')+' °C'+(m.tmet?' · dehors '+m.tmet+' °C':'')+'</span></span><span class="v" style="display:flex;align-items:center;gap:8px;"><span style="color:'+(e==null?'var(--dim)':ecol(e))+';">'+(e==null?'–':e+' %')+'</span><button class="bi" data-vmcdelm="'+eh(m.id)+'" style="width:26px;height:26px;font-size:11px;">&#10005;</button></span></div>';}).join('')+'</div>';}
   h+='</div>';
   // historique filtres
   h+='<div class="card" style="padding:16px;margin-bottom:12px;"><div class="stit" style="margin-top:0;">Historique des filtres</div>';
@@ -3929,7 +3940,7 @@ function renderVmc(){
   if(!el._b){el._b=1;
     el.addEventListener('click',function(ev){var t2=ev.target,a=t2.getAttribute&&t2.getAttribute('data-vmc');
       if(a==='addf'){var f={date:g('vmc-fd').value||tod(),prix:String(g('vmc-fp').value||'').replace(',','.'),type:g('vmc-ft').value,notes:g('vmc-fn').value};vmcLogFiltre(f);toast('Changement de filtres enregistré');renderVmc();return;}
-      if(a==='addm'){var m={id:uid(),date:g('vmc-md').value||tod(),vit:g('vmc-mv').value,text:String(g('vmc-te').value).replace(',','.'),tsouf:String(g('vmc-ts').value).replace(',','.'),textr:String(g('vmc-tx').value).replace(',','.'),trej:String(g('vmc-tr').value).replace(',','.')};
+      if(a==='addm'){var m={id:uid(),date:g('vmc-md').value||tod(),vit:g('vmc-mv').value,text:String(g('vmc-te').value).replace(',','.'),tsouf:String(g('vmc-ts').value).replace(',','.'),textr:String(g('vmc-tx').value).replace(',','.'),trej:String(g('vmc-tr').value).replace(',','.'),tmet:String(g('vmc-tm').value).replace(',','.')};
         if(m.text===''||m.tsouf===''||m.textr===''){toast('Renseigne au moins extérieur, soufflé et extrait');return;}vmcD().mesures.push(m);vmcSave();var e=vmcEff(m);toast(e==null?'Mesure enregistrée':'Rendement : '+e+' %');renderVmc();return;}
       var df=t2.getAttribute&&t2.getAttribute('data-vmcdelf');if(df){if(!confirm('Retirer ce changement de filtres ?'))return;vmcD().filtres=vmcD().filtres.filter(function(x){return x.id!==df;});vmcSave();renderVmc();return;}
       var dm=t2.getAttribute&&t2.getAttribute('data-vmcdelm');if(dm){if(!confirm('Retirer cette mesure ?'))return;vmcD().mesures=vmcD().mesures.filter(function(x){return x.id!==dm;});vmcSave();renderVmc();return;}});
@@ -4250,7 +4261,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v67';
+var APP_V='v68';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 function safeRenderAll(){try{renderAll();}catch(e){logErr((e&&e.message)+' @'+((e&&e.stack)||'').split('\n')[1]);}}
 window.addEventListener('error',function(e){logErr((e.message||'erreur')+' @'+(e.lineno||''));});
