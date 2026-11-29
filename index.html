@@ -3938,7 +3938,7 @@ function renderVmc(){
   // historique filtres
   h+='<div class="card" style="padding:16px;margin-bottom:12px;"><div class="stit" style="margin-top:0;">Historique des filtres</div>';
   if(!F.length)h+='<div class="mc-note">Aucun changement enregistré.</div>';
-  F.forEach(function(f){h+='<div class="mc-row"><span>'+fd(f.date)+'<br><span style="font-size:11px;color:var(--dim);">'+eh(f.type||'')+(f.notes?' · '+eh(f.notes):'')+'</span></span><span class="v" style="display:flex;align-items:center;gap:8px;">'+(f.prix?eu(parseFloat(f.prix)):'<span style="color:var(--dim);">prix ?</span>')+'<button class="bi" data-vmcdelf="'+eh(f.id)+'" style="width:26px;height:26px;font-size:11px;">&#10005;</button></span></div>';});
+  F.forEach(function(f){h+='<div class="mc-row"><span>'+fd(f.date)+'<br><span style="font-size:11px;color:var(--dim);">'+eh(f.type||'')+(f.notes?' · '+eh(f.notes):'')+'</span></span><span class="v" style="display:flex;align-items:center;gap:8px;">'+'<span style="display:flex;align-items:center;gap:2px;"><input data-vmcfp="'+eh(f.id)+'" inputmode="decimal" placeholder="prix" value="'+(f.prix?eh(String(f.prix)):'')+'" style="width:56px;padding:4px 6px;font-size:14px;text-align:right;"><span style="color:var(--dim);font-size:13px;">€</span></span>'+'<button class="bi" data-vmcdelf="'+eh(f.id)+'" style="width:26px;height:26px;font-size:11px;">&#10005;</button></span></div>';});
   h+='</div>';
   el.innerHTML=h;
   if(!el._b){el._b=1;
@@ -3948,7 +3948,7 @@ function renderVmc(){
         if(m.text===''||m.tsouf===''||m.textr===''){toast('Renseigne au moins extérieur, soufflé et extrait');return;}vmcD().mesures.push(m);vmcSave();var e=vmcEff(m);toast(e==null?'Mesure enregistrée':'Rendement : '+e+' %');renderVmc();return;}
       var df=t2.getAttribute&&t2.getAttribute('data-vmcdelf');if(df){if(!confirm('Retirer ce changement de filtres ?'))return;vmcD().filtres=vmcD().filtres.filter(function(x){return x.id!==df;});vmcSave();renderVmc();return;}
       var dm=t2.getAttribute&&t2.getAttribute('data-vmcdelm');if(dm){if(!confirm('Retirer cette mesure ?'))return;vmcD().mesures=vmcD().mesures.filter(function(x){return x.id!==dm;});vmcSave();renderVmc();return;}});
-    el.addEventListener('change',function(ev){var k=ev.target.getAttribute&&ev.target.getAttribute('data-vmck');if(!k)return;vmcD()[k]=ev.target.value;vmcSave();renderVmc();});
+    el.addEventListener('change',function(ev){var fp=ev.target.getAttribute&&ev.target.getAttribute('data-vmcfp');if(fp){var f=vmcD().filtres.filter(function(x){return x.id===fp;})[0];if(f){f.prix=String(ev.target.value).replace(',','.').replace(/[^0-9.]/g,'');vmcSave();toast('Prix enregistré');renderVmc();}return;}var k=ev.target.getAttribute&&ev.target.getAttribute('data-vmck');if(!k)return;vmcD()[k]=ev.target.value;vmcSave();renderVmc();});
   }
 }
 var NRJ_KEY='domicile_energie_v1',nrjData=null;
@@ -4265,7 +4265,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v71';
+var APP_V='v72';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 function safeRenderAll(){try{renderAll();}catch(e){logErr((e&&e.message)+' @'+((e&&e.stack)||'').split('\n')[1]);}}
 window.addEventListener('error',function(e){logErr((e.message||'erreur')+' @'+(e.lineno||''));});
