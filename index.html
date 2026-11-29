@@ -3872,7 +3872,7 @@ function vmcMeteo(){try{var c=JSON.parse(localStorage.getItem('domicile_wx_v1')|
 function vmcDiag(m){
   var te=parseFloat(m.text),tm=parseFloat(m.tmet),ep=vmcEffP(m),o=[];
   if(!isNaN(tm))o.push('Rendement calculé avec la température extérieure réelle ('+tm+' °C) : les sondes du caisson sont influencées par la pièce où est installée la VMC'+(!isNaN(te)?' (air neuf lu à '+te+' °C)':'')+'. Chiffre un peu optimiste : à comparer d’une mesure à l’autre plutôt qu’en absolu.');
-  else o.push('Sans température extérieure réelle, le rendement repose sur les sondes du caisson, faussées par la pièce : renseigne la météo pour un chiffre exploitable.');
+  else o.push('Rendement calculé avec l’air neuf saisi ('+te+' °C) : fiable s’il vient d’un thermomètre à la prise d’air, pas de l’écran du caisson (sondes influencées par la pièce).');
   if(ep!=null&&!isNaN(tm))o.push('Rendement affiché par les sondes seules : '+ep+' % (indicatif).');
   return o;
 }
@@ -3890,8 +3890,9 @@ function vmcLogFiltre(f){
   if(q&&(!q.lastService||q.lastService<f.date)){q.lastService=f.date;q.u=Date.now();saveCarnet();}
   renderAll();
 }
+function vmcFetchMeteo(){if(typeof fetch!=='function')return;var p=wxCoords();fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.la+'&longitude='+p.lo+'&current=temperature_2m&timezone=Europe%2FParis').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(w){if(!w||!w.current)return;var i=g('vmc-tm');if(i&&!i.value)i.value=String(Math.round(w.current.temperature_2m*10)/10);}).catch(function(){});}
 function renderVmc(){
-  var el=g('vmc-root');if(!el)return;
+  var el=g('vmc-root');if(!el)return;setTimeout(function(){var i=g('vmc-tm');if(i&&!i.value)vmcFetchMeteo();},50);
   var V=vmcD(),F=V.filtres.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');}),M=V.mesures.slice().sort(function(a,b){return ((a.date||'')+(a.heure||'12:00')).localeCompare((b.date||'')+(b.heure||'12:00'));});
   var last=F[0],t=vmcTask(),td=tod(),iv=parseInt(V.interval,10)||3;
   var next=(t&&!(last&&t.date<last.date))?t.date:(last?(function(){var d=new Date(last.date);d.setMonth(d.getMonth()+iv);return isoD(d);})():'');
@@ -4265,7 +4266,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v72';
+var APP_V='v73';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 function safeRenderAll(){try{renderAll();}catch(e){logErr((e&&e.message)+' @'+((e&&e.stack)||'').split('\n')[1]);}}
 window.addEventListener('error',function(e){logErr((e.message||'erreur')+' @'+(e.lineno||''));});
