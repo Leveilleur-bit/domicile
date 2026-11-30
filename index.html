@@ -1964,8 +1964,9 @@ function mDone(id){
     if(t.recur==='quarterly')nx.setMonth(nx.getMonth()+3);
     if(t.recur==='semiannual')nx.setMonth(nx.getMonth()+6);
     if(t.recur==='yearly')nx.setFullYear(nx.getFullYear()+1);
+    if(t.season&&t.season.length===2){var sm=nx.getMonth()+1,sa=t.season[0],sb=t.season[1];if(sm<sa||sm>sb){if(sm>sb)nx.setFullYear(nx.getFullYear()+1);nx.setDate(1);nx.setMonth(sa-1);}}
     var gid=uid();
-    tasks.push({id:gid,name:t.name,room:t.room,cat:t.cat,date:nx.toISOString().split('T')[0],notes:t.notes,recur:t.recur,fromDone:t.fromDone||undefined,prest:t.prest,costAnn:t.costAnn,done:false,doneDate:null});
+    tasks.push({id:gid,name:t.name,room:t.room,cat:t.cat,date:nx.toISOString().split('T')[0],notes:t.notes,recur:t.recur,season:t.season||undefined,fromDone:t.fromDone||undefined,prest:t.prest,costAnn:t.costAnn,done:false,doneDate:null});
     saveT();renderAll();toast('Faite \u00b7 prochaine le '+fd(nx.toISOString().split('T')[0]),function(){undoDone(id,prevDone,prevDate,gid);});return;
   }
   saveT();renderAll();toast('Marqu\u00e9e comme faite',function(){undoDone(id,prevDone,prevDate,null);});
@@ -4271,7 +4272,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v76';
+var APP_V='v77';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 function safeRenderAll(){try{renderAll();}catch(e){logErr((e&&e.message)+' @'+((e&&e.stack)||'').split('\n')[1]);}}
 window.addEventListener('error',function(e){logErr((e.message||'erreur')+' @'+(e.lineno||''));});
