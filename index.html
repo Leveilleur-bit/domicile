@@ -209,6 +209,8 @@ details.pc.p2-det summary{margin-top:0;color:var(--text);}
 .pw-bars b{font-size:9px;font-weight:400;color:var(--dim);}
 #pellet-bg{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center 40%;pointer-events:none;opacity:0;transition:opacity .5s ease;}
 #pellet-bg.on{opacity:1;}
+#vmc-bg{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:50% 35%;pointer-events:none;opacity:0;transition:opacity .5s ease;}#vmc-bg.on{opacity:1;}
+body.has-vbg #view-vmc .card{background:rgba(10,8,6,.3);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:rgba(255,255,255,.16);}body.has-vbg #view-vmc{text-shadow:0 1px 3px rgba(0,0,0,.8);}
 body.has-pbg #view-pellet .p2-glass{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:rgba(255,255,255,.18);}
 body.has-pbg #view-pellet .pbtn,body.has-pbg #view-pellet .p2-sub button,body.has-pbg #view-pellet #pmaint>*,body.has-pbg #view-pellet #pautonomy>div{background:rgba(0,0,0,.18)!important;}
 body.has-pbg #view-pellet{text-shadow:0 1px 3px rgba(0,0,0,.8),0 0 8px rgba(0,0,0,.5);}
@@ -858,7 +860,7 @@ body.light{--purple:#8a5fb8;}
 </div>
 </div>
 <div id="home-bg" aria-hidden="true"></div>
-<div id="pellet-bg" aria-hidden="true"></div>
+<div id="pellet-bg" aria-hidden="true"></div><div id="vmc-bg" aria-hidden="true"></div>
 <main>
 
 <!-- DASHBOARD -->
@@ -3872,7 +3874,7 @@ function vmcMeteo(){try{var c=JSON.parse(localStorage.getItem('domicile_wx_v1')|
 function vmcDiag(m){
   var te=parseFloat(m.text),tm=parseFloat(m.tmet),ep=vmcEffP(m),o=[];
   if(!isNaN(te)&&(isNaN(tm)||te-tm<=2)){o.push('Rendement calculé avec l’air neuf mesuré ('+te+' °C'+(!isNaN(tm)?', météo '+tm+' °C':'')+').');return o;}
-  if(!isNaN(tm))o.push('Rendement calculé avec la température extérieure réelle ('+tm+' °C) : les sondes du caisson sont influencées par la pièce où est installée la VMC'+(!isNaN(te)?' (air neuf lu à '+te+' °C)':'')+'. Chiffre un peu optimiste : à comparer d’une mesure à l’autre plutôt qu’en absolu.');
+  if(!isNaN(tm))o.push('Rendement calculé avec la température dehors ('+tm+' °C). L’air neuf arrive au caisson à '+te+' °C : +'+(Math.round((te-tm)*10)/10)+' °C pris dans la gaine (ou lu sur l’écran du caisson, faussé par la pièce).');
   else o.push('Rendement calculé avec l’air neuf saisi ('+te+' °C) : fiable s’il vient d’un thermomètre à la prise d’air, pas de l’écran du caisson (sondes influencées par la pièce).');
   if(ep!=null&&!isNaN(tm))o.push('Rendement affiché par les sondes seules : '+ep+' % (indicatif).');
   return o;
@@ -3893,7 +3895,7 @@ function vmcLogFiltre(f){
 }
 function vmcFetchMeteo(){if(typeof fetch!=='function')return;var p=wxCoords();fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.la+'&longitude='+p.lo+'&current=temperature_2m&timezone=Europe%2FParis').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(w){if(!w||!w.current)return;var i=g('vmc-tm');if(i&&!i.value)i.value=String(Math.round(w.current.temperature_2m*10)/10);}).catch(function(){});}
 function renderVmc(){
-  var el=g('vmc-root');if(!el)return;setTimeout(function(){var i=g('vmc-tm');if(i&&!i.value)vmcFetchMeteo();},50);
+  var el=g('vmc-root');if(!el)return;setTimeout(applyVmcPhoto,0);setTimeout(function(){var i=g('vmc-tm');if(i&&!i.value)vmcFetchMeteo();},50);
   var V=vmcD(),F=V.filtres.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');}),M=V.mesures.slice().sort(function(a,b){return ((a.date||'')+(a.heure||'12:00')).localeCompare((b.date||'')+(b.heure||'12:00'));});
   var last=F[0],t=vmcTask(),td=tod(),iv=parseInt(V.interval,10)||3;
   var next=(t&&!(last&&t.date<last.date))?t.date:(last?(function(){var d=new Date(last.date);d.setMonth(d.getMonth()+iv);return isoD(d);})():'');
@@ -3942,6 +3944,7 @@ function renderVmc(){
   if(!F.length)h+='<div class="mc-note">Aucun changement enregistré.</div>';
   F.forEach(function(f){h+='<div class="mc-row"><span>'+fd(f.date)+'<br><span style="font-size:11px;color:var(--dim);">'+eh(f.type||'')+(f.notes?' · '+eh(f.notes):'')+'</span></span><span class="v" style="display:flex;align-items:center;gap:8px;">'+'<span style="display:flex;align-items:center;gap:2px;"><input data-vmcfp="'+eh(f.id)+'" inputmode="decimal" placeholder="prix" value="'+(f.prix?eh(String(f.prix)):'')+'" style="width:56px;padding:4px 6px;font-size:14px;text-align:right;"><span style="color:var(--dim);font-size:13px;">€</span></span>'+'<button class="bi" data-vmcdelf="'+eh(f.id)+'" style="width:26px;height:26px;font-size:11px;">&#10005;</button></span></div>';});
   h+='</div>';
+  h+='<div style="text-align:center;margin:6px 0 16px;"><label class="bs" style="display:inline-block;padding:8px 12px;font-size:12px;cursor:pointer;">&#128247; Changer la photo de fond<input type="file" accept="image/*" style="display:none;" onchange="pickVmcPhoto(this)"></label></div>';
   el.innerHTML=h;
   if(!el._b){el._b=1;
     el.addEventListener('click',function(ev){var t2=ev.target,a=t2.getAttribute&&t2.getAttribute('data-vmc');
@@ -4185,6 +4188,7 @@ function navOnView(v){
   _curView=v;
   var hb=g('home-bg');if(hb)hb.classList.toggle('on',v==='dash'&&!!_hpUrl);
   if(typeof applyPelletPhoto==='function')applyPelletPhoto();
+  if(typeof applyVmcPhoto==='function')applyVmcPhoto();
 }
 function ovVisible(el){return el&&getComputedStyle(el).display!=='none'&&!el.classList.contains('hidden');}
 function ovSync(){
@@ -4267,7 +4271,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v75';
+var APP_V='v76';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 function safeRenderAll(){try{renderAll();}catch(e){logErr((e&&e.message)+' @'+((e&&e.stack)||'').split('\n')[1]);}}
 window.addEventListener('error',function(e){logErr((e.message||'erreur')+' @'+(e.lineno||''));});
@@ -5717,6 +5721,37 @@ function pickPelletPhoto(inp){
     fetch('https://api.github.com/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+path,{method:'PUT',headers:ghHeaders(),body:JSON.stringify({message:'photo poele',content:data.split(',')[1],branch:GH_BRANCH})})
     .then(function(r){if(r.status!==200&&r.status!==201)throw 0;pelletPhoto={path:path,ts:Date.now()};try{localStorage.setItem(PP_KEY,JSON.stringify(pelletPhoto));localStorage.setItem(PP_IMG,JSON.stringify({path:path,url:data}));}catch(e){}
       _ppUrl=data;var bg=g('pellet-bg');if(bg)bg._u=0;applyPelletPhoto();scheduleGhPush();toast('Photo du po\u00eale mise \u00e0 jour');}).catch(function(){toast('Envoi impossible (hors ligne ?)');});};
+  img.src=url;
+}
+var VP_IMG='domicile_vmcphoto_img',_vpUrl='',_vpPath='';
+function applyVmcPhoto(){
+  var bg=g('vmc-bg');if(!bg)return;var path=(vmcD().photo)||'';
+  if(path!==_vpPath){_vpPath=path;_vpUrl='';bg._u=0;}
+  if(_vpUrl&&!bg._u){bg.style.backgroundImage='linear-gradient(180deg,color-mix(in srgb,var(--bg) 25%,transparent) 0%,color-mix(in srgb,var(--bg) 55%,transparent) 60%,color-mix(in srgb,var(--bg) 80%,transparent) 100%),url("'+_vpUrl+'")';bg._u=1;}
+  var on=_curView==='vmc'&&!!_vpUrl;bg.classList.toggle('on',on);document.body.classList.toggle('has-vbg',on);
+  if(_curView==='vmc'&&!_vpUrl&&path)loadVmcPhoto(path);
+}
+function loadVmcPhoto(path){
+  var c=null;try{c=JSON.parse(localStorage.getItem(VP_IMG)||'null');}catch(e){}
+  if(c&&c.path===path&&c.url){_vpUrl=c.url;applyVmcPhoto();return;}
+  if(!ghToken()||typeof fetch!=='function'||window._vpLoading===path)return;window._vpLoading=path;
+  fetch('https://api.github.com/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+path+'?ref='+GH_BRANCH+'&t='+Date.now(),{headers:ghHeaders(),cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();})
+  .then(function(buf){var by=new Uint8Array(buf),b64='';
+    if(by.length>2&&by[0]===0xFF&&by[1]===0xD8){var bin='',CH=0x8000;for(var i=0;i<by.length;i+=CH)bin+=String.fromCharCode.apply(null,by.subarray(i,i+CH));b64=btoa(bin);}
+    else{var j=JSON.parse(new TextDecoder('utf-8').decode(by));b64=String(j.content).replace(/\s/g,'');}
+    window._vpLoading='';_vpUrl='data:image/jpeg;base64,'+b64;try{localStorage.setItem(VP_IMG,JSON.stringify({path:path,url:_vpUrl}));}catch(e){}
+    var bg=g('vmc-bg');if(bg)bg._u=0;applyVmcPhoto();}).catch(function(){window._vpLoading='';});
+}
+function pickVmcPhoto(inp){
+  var f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  if(!ghToken()){toast('Synchro GitHub non configur\u00e9e');return;}
+  var img=new Image(),url=URL.createObjectURL(f);
+  img.onload=function(){var k=Math.min(1,1200/img.width),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    var data=c.toDataURL('image/jpeg',0.75),path='photos/vmc-'+Date.now()+'.jpg';toast('Envoi de la photo\u2026');
+    fetch('https://api.github.com/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+path,{method:'PUT',headers:ghHeaders(),body:JSON.stringify({message:'photo vmc',content:data.split(',')[1],branch:GH_BRANCH})})
+    .then(function(r){if(r.status!==200&&r.status!==201)throw 0;try{localStorage.setItem(VP_IMG,JSON.stringify({path:path,url:data}));}catch(e){}
+      vmcD().photo=path;vmcSave();applyVmcPhoto();toast('Photo de la VMC mise \u00e0 jour');}).catch(function(){toast('Envoi impossible (hors ligne ?)');});};
   img.src=url;
 }
 // ══════════ ESPACE PERSO (fichier separe, charge seulement sur les appareils ou il est active) ══════════
