@@ -875,7 +875,7 @@ body.light{--purple:#8a5fb8;}
   <div id="onboard-banner"></div>
   <div id="urg-banner"></div>
   <div class="srow srow2">
-    <div class="sc g" style="cursor:pointer;" onclick="showView('budget',document.querySelector('[data-view=budget]'))"><div class="sc-l">Budget mois</div><div class="sc-v" id="s-budget" style="font-size:20px;">-</div><div class="sc-s" id="s-budget-sub">EUR</div></div>
+    <div class="sc g" style="cursor:pointer;" onclick="showView('budget',document.querySelector('[data-view=budget]'))"><div class="sc-l">Dépensé ce mois</div><div class="sc-v" id="s-budget" style="font-size:20px;">-</div><div class="sc-s" id="s-budget-sub">€</div><div style="height:4px;border-radius:2px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden;"><div id="s-budget-bar" style="height:100%;width:0;background:var(--green);border-radius:2px;transition:width .4s;"></div></div></div>
     <div class="sc b" style="cursor:pointer;" onclick="if(window._nextTaskId){openEdit(window._nextTaskId);}else{goView('tasks');}"><div class="sc-l">Prochain entretien</div><div class="sc-v" id="s-next" style="font-size:20px;">-</div><div class="sc-s" id="s-next-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">-</div></div>
   </div>
   <div id="dash-pellet"></div>
@@ -1298,7 +1298,7 @@ body.light{--purple:#8a5fb8;}
     <div class="bdg-card total"><div class="slbl">Total annuel</div><div class="sval" id="bdg-total-ann">0</div><div class="ssub">€ / an</div></div>
     <div class="bdg-card fixes"><div class="slbl">Charges fixes</div><div class="sval" id="bdg-fixes-ann">0</div><div class="ssub">€ / an</div></div>
     <div class="bdg-card travaux"><div class="slbl">Travaux</div><div class="sval" id="bdg-travaux-ann">0</div><div class="ssub">€ / an</div></div>
-    <div class="bdg-card entretien"><div class="slbl">Entretien</div><div class="sval" id="bdg-entretien-ann">0</div><div class="ssub">€ / an</div></div>
+    <div class="bdg-card entretien" id="bdg-marge-card" title="Rentrées (versements + CAF, réglées dans le simulateur) − charges fixes lissées − dépenses du mois"><div class="slbl" id="bdg-marge-lbl">Marge du mois</div><div class="sval" id="bdg-marge">0</div><div class="ssub" id="bdg-marge-sub">€</div></div>
   </div>
 
   <details class="card" id="sim-card" style="padding:12px 14px;margin-bottom:14px;"><summary style="cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:var(--text);">&#129518; Simulateur 2027 <span style="font-weight:400;color:var(--dim);" id="sim-sum"></span></summary><div id="sim-body" style="margin-top:10px;"></div></details>
@@ -2015,9 +2015,10 @@ function renderStats(){
   var now2=new Date();
   var mFixes2=charges.reduce(function(s,ch){return s+chargeInMonth(ch,now2.getFullYear(),now2.getMonth());},0);
   var mDeps2=depenses.filter(function(d){return new Date(d.date).getMonth()===now2.getMonth()&&new Date(d.date).getFullYear()===now2.getFullYear();}).reduce(function(s,d){return s+(d.amount||0);},0);
-  var mTotal2=Math.round(mFixes2+mDeps2);
-  sv('s-budget',function(e){e.textContent=kf(mTotal2);});
-  sv('s-budget-sub',function(e){e.textContent='€ ce mois';});
+  var cm=courMonth(now2.getFullYear(),now2.getMonth()),cavg=courAvg();
+  sv('s-budget',function(e){e.textContent=kf(Math.round(cm));});
+  sv('s-budget-sub',function(e){e.textContent=cavg?'€ sur ~'+kf(Math.round(cavg))+' € habituels':'€ de dépenses courantes';});
+  sv('s-budget-bar',function(e){var r=cavg?cm/cavg:0;e.style.width=Math.min(100,Math.round(r*100))+'%';e.style.background=r>1?'var(--red)':(r>.85?'var(--amber)':'var(--green)');});
   
   var upcoming=tasks.filter(function(t){return!t.done;}).sort(function(a,b){return a.date.localeCompare(b.date);});
   if(upcoming.length){
@@ -4281,7 +4282,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v78';
+var APP_V='v79';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 function safeRenderAll(){try{renderAll();}catch(e){logErr((e&&e.message)+' @'+((e&&e.stack)||'').split('\n')[1]);}}
 window.addEventListener('error',function(e){logErr((e.message||'erreur')+' @'+(e.lineno||''));});
@@ -4424,6 +4425,12 @@ var CHARGE_COLS={credit:'var(--red)',assurance:'var(--blue)',investissement:'var
 var FREQ_MULT={monthly:12,quarterly:4,yearly:1};
 var FREQ_LBL={monthly:'Mensuelle',quarterly:'Trimestrielle',yearly:'Annuelle'};
 
+// Dépenses courantes (hors travaux/équipement) d'un mois, moyenne des 12 derniers mois complets, marge mensuelle
+function courMonth(y,m){return depenses.reduce(function(s1,d){var dt=new Date(d.date);if(dt.getFullYear()!==y||dt.getMonth()!==m||d.cat==='travaux'||d.cat==='equipement')return s1;return s1+(d.amount||0);},0);}
+function courAvg(){var n=new Date(),t=0;for(var i=1;i<=12;i++){var d=new Date(n.getFullYear(),n.getMonth()-i,1);t+=courMonth(d.getFullYear(),d.getMonth());}return t/12;}
+function margeMonth(y,m){var S=simD(),fix=0,dep=0;charges.forEach(function(ch){if(!chargeActive(ch,y,m)||ch.cat==='investissement')return;fix+=chargeAnnual(ch)/12;});
+  depenses.forEach(function(d){var dt=new Date(d.date);if(dt.getFullYear()===y&&dt.getMonth()===m)dep+=d.amount||0;});
+  return {inn:(+S.vers||0)*2+(+S.caf||0),fix:fix,dep:dep,v:(+S.vers||0)*2+(+S.caf||0)-fix-dep};}
 function chargeAnnual(ch){return Math.round(((parseFloat(ch.amount)||0)*(FREQ_MULT[ch.freq]||1))*100)/100;}
 
 function chargeActive(ch,yr,mi){
@@ -4565,7 +4572,10 @@ function renderBudget(){
   sv('bdg-total-ann',function(e){e.textContent=kf(bd.total);});
   sv('bdg-fixes-ann',function(e){e.textContent=kf(bd.fixes);});
   sv('bdg-travaux-ann',function(e){e.textContent=kf(bd.travaux);});
-  sv('bdg-entretien-ann',function(e){e.textContent=kf(bd.entretien);});
+  (function(){var n=new Date(),pm=new Date(n.getFullYear(),n.getMonth()-1,1),M=margeMonth(pm.getFullYear(),pm.getMonth()),MNL=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+    sv('bdg-marge-lbl',function(e){e.textContent='Marge de '+MNL[pm.getMonth()];});
+    sv('bdg-marge',function(e){e.textContent=(M.v>=0?'+':'−')+kf(Math.abs(Math.round(M.v)));e.style.color=M.v>=0?'var(--green)':'var(--red)';});
+    sv('bdg-marge-sub',function(e){e.textContent='€ · '+kf(Math.round(M.inn))+' − '+kf(Math.round(M.fix))+' fixes − '+kf(Math.round(M.dep))+' dép.';});})();
   
   var monthly=[];
   for(var mi=0;mi<12;mi++){var bm=budgetMonth(curYear,mi);bm.m=MN[mi];monthly.push(bm);}
