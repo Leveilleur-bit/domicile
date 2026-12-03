@@ -3988,15 +3988,23 @@ function renderNrj(){
   el.innerHTML=h;
   if(!el._b){el._b=1;el.addEventListener('change',function(ev){var k=ev.target.getAttribute('data-nrj');if(!k)return;var N2=nrjD();N2[k]=String(ev.target.value).replace(',','.');N2.ts=Date.now();try{localStorage.setItem(NRJ_KEY,JSON.stringify(N2));}catch(e){}scheduleGhPush();renderNrj();});}
 }
+// Référence : même mois l'an dernier (relevés, sinon valeurs fournisseur dans energie.ref)
+function cptLastYear(c,M,y,m){
+  var k=(y-1)+'-'+('0'+(m+1)).slice(-2),r=nrjData&&nrjData.ref&&nrjData.ref[c]&&nrjData.ref[c][k];if(r)return {v:+r,src:'fournisseur'};
+  var f=M.months.filter(function(x){return !x.cur&&x.y===y-1&&x.m===m;})[0];return f?{v:f.val,src:'relevés'}:null;
+}
 function cptAlerts(){
   var A=[];if(!cptData)return A;
   [['elec','&#9889;','Électricité','kWh'],['eau','&#128167;','Eau','m³']].forEach(function(c){
     var M=cptMonthly(cptData[c[0]]),full=M.months.filter(function(x){return !x.cur;});if(full.length<3)return;
-    var last=full[full.length-1],prev=full.slice(0,-1).slice(-6),avg=prev.reduce(function(s1,x){return s1+x.val;},0)/prev.length;if(!avg)return;
+    var last=full[full.length-1],ly=cptLastYear(c[0],M,last.y,last.m),pm=full[full.length-2];
+    // Base : même mois l'an dernier si connu (saisonnalité chauffage), sinon le mois précédent
+    var avg=ly?ly.v:(pm?pm.val:0),lbl=ly?'vs '+['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][last.m]+' '+(last.y-1):'vs le mois précédent';if(!avg)return;
     var MN=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
     var cur=M.months.filter(function(x){return x.cur;})[0],today=new Date().getDate();
-    if(cur&&today>=10&&cur.proj>avg*1.4)A.push({k:'cpt-'+c[0]+'-'+cur.y+'-'+cur.m+'-p',ico:c[1],t:c[2]+' : consommation en hausse ce mois-ci',s:'≈ '+Math.round(cur.proj)+' '+c[3]+' prévus, +'+Math.round((cur.proj/avg-1)*100)+' % vs la moyenne'+(c[0]==='eau'?' — vérifier une fuite ?':''),go:'cpt'});
-    else if(last.val>avg*1.3)A.push({k:'cpt-'+c[0]+'-'+last.y+'-'+last.m,ico:c[1],t:c[2]+' : '+MN[last.m]+' au-dessus de la normale',s:(Math.round(last.val*10)/10).toString().replace('.',',')+' '+c[3]+', +'+Math.round((last.val/avg-1)*100)+' % vs la moyenne'+(c[0]==='eau'?' — vérifier une fuite ?':''),go:'cpt'});
+    var cly=cur?cptLastYear(c[0],M,cur.y,cur.m):null,cavg=cly?cly.v:last.val;
+    if(cur&&today>=10&&cur.proj>cavg*1.4)A.push({k:'cpt-'+c[0]+'-'+cur.y+'-'+cur.m+'-p',ico:c[1],t:c[2]+' : consommation en hausse ce mois-ci',s:'≈ '+Math.round(cur.proj)+' '+c[3]+' prévus, +'+Math.round((cur.proj/cavg-1)*100)+' % '+(cly?'vs l’an dernier':'vs le mois précédent')+(c[0]==='eau'?' — vérifier une fuite ?':''),go:'cpt'});
+    else if(last.val>avg*1.3)A.push({k:'cpt-'+c[0]+'-'+last.y+'-'+last.m,ico:c[1],t:c[2]+' : '+MN[last.m]+' au-dessus de la normale',s:(Math.round(last.val*10)/10).toString().replace('.',',')+' '+c[3]+', +'+Math.round((last.val/avg-1)*100)+' % '+lbl+(c[0]==='eau'?' — vérifier une fuite ?':''),go:'cpt'});
   });
   return A;
 }
@@ -4051,7 +4059,8 @@ function renderCpt(){
   renderNrj();
   sv('cpt-chart-title',function(e){var full=MM.months.filter(function(x){return !x.cur;}),avg=full.length?full.reduce(function(s1,x){return s1+x.val;},0)/full.length:0;
     e.innerHTML='Consommation '+(cptTab==='elec'?'électrique':'d’eau')+' par mois'+(avg?' <span style="font-weight:400;color:var(--dim);">· moyenne '+(unit==='kWh'?Math.round(avg):(Math.round(avg*10)/10).toString().replace('.',','))+' '+unit+'/mois</span>':'')
-      +'<div style="font-weight:400;font-size:11px;color:var(--dim);margin-top:2px;">Réparti au prorata des jours entre deux relevés'+(MM.cur?' · mois en cours en pointillés (projection)':'')+(MM.bad.length?' · <span style="color:var(--amber);">'+MM.bad.length+' relevé'+(MM.bad.length>1?'s':'')+' incohérent'+(MM.bad.length>1?'s':'')+' ignoré'+(MM.bad.length>1?'s':'')+' ('+MM.bad.map(function(x){return fd(x.date)+' : '+x.index;}).join(', ')+')</span>':'')+'</div>';});
+      +'<div style="font-weight:400;font-size:11px;color:var(--dim);margin-top:2px;">Réparti au prorata des jours entre deux relevés'+(MM.cur?' · mois en cours en pointillés (projection)':'')+(function(){var f=MM.months.filter(function(x){return !x.cur;}),l=f[f.length-1];if(!l)return '';var ly=cptLastYear(cptTab,MM,l.y,l.m);if(!ly)return '';var MNL=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],dv=Math.round((l.val/ly.v-1)*100);return '<div style="margin-top:4px;color:var(--text);">'+MNL[l.m]+' '+l.y+' : '+Math.round(l.val)+' '+unit+' · '+(dv>=0?'+':'')+dv+' % vs '+MNL[l.m]+' '+(l.y-1)+' ('+String(Math.round(ly.v*10)/10).replace('.',',')+' '+unit+', '+ly.src+')</div>';})()
+      +(MM.bad.length?' · <span style="color:var(--amber);">'+MM.bad.length+' relevé'+(MM.bad.length>1?'s':'')+' incohérent'+(MM.bad.length>1?'s':'')+' ignoré'+(MM.bad.length>1?'s':'')+' ('+MM.bad.map(function(x){return fd(x.date)+' : '+x.index;}).join(', ')+')</span>':'')+'</div>';});
 
   var hist=g('cpt-hist-list');if(!hist)return;
   if(!data.length){hist.innerHTML='<div class="empty"><div class="eico">&#128202;</div>Aucun releve enregistre</div>';return;}
@@ -4272,7 +4281,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v77';
+var APP_V='v78';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 function safeRenderAll(){try{renderAll();}catch(e){logErr((e&&e.message)+' @'+((e&&e.stack)||'').split('\n')[1]);}}
 window.addEventListener('error',function(e){logErr((e.message||'erreur')+' @'+(e.lineno||''));});
