@@ -332,7 +332,7 @@ html.ov-open,html.ov-open body{overflow:hidden;}
 .cpt-card-delta.down{background:rgba(107,191,142,.15);color:var(--green);}
 .cpt-card-delta.eq{background:var(--bg3);color:var(--dim);}
 .cpt-add-form{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:14px 16px;margin-bottom:16px;}
-.cpt-hist-row{display:flex;align-items:center;padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.04);gap:12px;font-size:12px;border-radius:4px;transition:background .15s;}
+.cpt-hist-row{display:flex;align-items:center;padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.04);gap:12px;font-size:12px;border-radius:4px;transition:background .15s;}
 .cpt-hist-row:hover{background:var(--bg3);}
 .cpt-hist-row:last-child{border:none;}
 .cpt-hist-date{color:var(--dim);font-size:12px;width:85px;flex-shrink:0;}
@@ -1072,14 +1072,14 @@ body.light{--purple:#8a5fb8;}
       <input type="text" id="trv-name" placeholder="Nom du projet...">
       <button class="bp" onclick="addTrv()">+</button>
     </div>
-    <button class="add-expand-btn" onclick="toggleTrvDetail()">Plus d options...</button>
+    <button class="add-expand-btn" onclick="toggleTrvDetail()">Plus d’options...</button>
     <div class="add-detail" id="trv-detail">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;margin-bottom:8px;">
         <div><label class="flbl">Zone</label><select id="trv-zone"><option>General</option><option>Cuisine</option><option>Salon</option><option>Chambre</option><option>Salle de bain</option><option>Cave</option><option>Garage</option><option>Jardin</option><option>Toiture</option><option>Facade</option><option>Exterieur</option></select></div>
-        <div><label class="flbl">Statut</label><select id="trv-status"><option value="todo">A planifier</option><option value="wip">En cours</option><option value="paused">En pause</option></select></div>
+        <div><label class="flbl">Statut</label><select id="trv-status"><option value="todo">À planifier</option><option value="wip">En cours</option><option value="paused">En pause</option></select></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-        <div><label class="flbl">Budget estime (EUR)</label><input type="number" id="trv-budget" placeholder="0" min="0"></div>
+        <div><label class="flbl">Budget estimé (€)</label><input type="number" id="trv-budget" placeholder="0" min="0"></div>
         <div><label class="flbl">Notes</label><input type="text" id="trv-notes" placeholder="Details..."></div>
       </div>
       <input type="hidden" id="trv-contact" value="">
@@ -1213,13 +1213,13 @@ body.light{--purple:#8a5fb8;}
     <div class="sc r"><div class="sc-l">Tâches urgentes</div><div class="sc-v" id="st-urg-y">0</div><div class="sc-s">en retard</div></div>
     <div class="sc g"><div class="sc-l">Effectuées</div><div class="sc-v" id="st-done-y">0</div><div class="sc-s">cette année</div></div>
     <div class="sc b"><div class="sc-l">Planifiées</div><div class="sc-v" id="st-plan-y">0</div><div class="sc-s">à venir</div></div>
-    <div class="sc" style="--c:var(--copper);" ><div class="sc-l" >Budget estime</div><div class="sc-v" id="st-cost-y" style="color:var(--copper);">0</div><div class="sc-s">€ / an</div></div>
+    <div class="sc" style="--c:var(--copper);" ><div class="sc-l" >Faites ce mois</div><div class="sc-v" id="st-cost-y" style="color:var(--copper);">0</div><div class="sc-s">tâches</div></div>
   </div>
   <div class="stit">Tâches par mois</div>
   <div id="stats-monthly" class="card" style="padding:14px;"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;">
     <div>
-      <div class="stit">Par categorie</div>
+      <div class="stit">Par catégorie</div>
       <div id="stats-cats" class="card" style="padding:14px;"></div>
     </div>
     <div>
@@ -1852,44 +1852,44 @@ function defT(){
   var n=new Date(),y=n.getFullYear(),m=n.getMonth();
   return[
     
-    {id:uid(),name:'Changer filtre VMC',room:'General',cat:'Filtre',date:ds(y,m,15),notes:'Filtre G4 - verifier ref sur le caisson',recur:'quarterly',done:false,doneDate:null},
-    {id:uid(),name:'Nettoyer bouches VMC',room:'Salle de bain',cat:'Nettoyage',date:ds(y,m+1,10),notes:'Depot de graisse et calcaire',recur:'yearly',done:false,doneDate:null},
+    {id:'def-1-'+uid(),name:'Changer filtre VMC',room:'General',cat:'Filtre',date:ds(y,m,15),notes:'Filtre G4 - verifier ref sur le caisson',recur:'quarterly',done:false,doneDate:null},
+    {id:'def-2-'+uid(),name:'Nettoyer bouches VMC',room:'Salle de bain',cat:'Nettoyage',date:ds(y,m+1,10),notes:'Depot de graisse et calcaire',recur:'yearly',done:false,doneDate:null},
     
-    {id:uid(),name:'Detartrer chauffe-eau',room:'General',cat:'Entretien',date:ds(y,m+2,10),notes:'Purger le groupe de securite',recur:'yearly',done:false,doneDate:null},
-    {id:uid(),name:'Verifier anode chauffe-eau',room:'General',cat:'Inspection',date:ds(y,m+6,1),notes:'A changer si plus de 2/3 consommee - maison de +30 ans',recur:'yearly',done:false,doneDate:null},
+    {id:'def-3-'+uid(),name:'Detartrer chauffe-eau',room:'General',cat:'Entretien',date:ds(y,m+2,10),notes:'Purger le groupe de securite',recur:'yearly',done:false,doneDate:null},
+    {id:'def-4-'+uid(),name:'Verifier anode chauffe-eau',room:'General',cat:'Inspection',date:ds(y,m+6,1),notes:'A changer si plus de 2/3 consommee - maison de +30 ans',recur:'yearly',done:false,doneDate:null},
     
-    {id:uid(),name:'Ramonage conduit poele',room:'Salon',cat:'Securite',date:ds(y,9,1),notes:'Obligatoire 2x/an - prevoir avant saison',recur:'none',done:false,doneDate:null},
-    {id:uid(),name:'Nettoyage complet poele',room:'Salon',cat:'Entretien',date:ds(y,9,15),notes:'Pot combustion, echangeur, cendres',recur:'yearly',done:false,doneDate:null},
-    {id:uid(),name:'Vider bac a cendres',room:'Salon',cat:'Nettoyage',date:ds(y,m,20),notes:'',recur:'monthly',done:false,doneDate:null},
+    {id:'def-5-'+uid(),name:'Ramonage conduit poele',room:'Salon',cat:'Securite',date:ds(y,9,1),notes:'Obligatoire 2x/an - prevoir avant saison',recur:'none',done:false,doneDate:null},
+    {id:'def-6-'+uid(),name:'Nettoyage complet poele',room:'Salon',cat:'Entretien',date:ds(y,9,15),notes:'Pot combustion, echangeur, cendres',recur:'yearly',done:false,doneDate:null},
+    {id:'def-7-'+uid(),name:'Vider bac a cendres',room:'Salon',cat:'Nettoyage',date:ds(y,m,20),notes:'',recur:'monthly',done:false,doneDate:null},
     
-    {id:uid(),name:'Tester detecteur fumee (DAAF)',room:'General',cat:'Securite',date:ds(y,m,28),notes:'Bouton test + verifier pile',recur:'monthly',done:false,doneDate:null},
-    {id:uid(),name:'Changer pile detecteur fumee',room:'General',cat:'Remplacement',date:ds(y,m+6,1),notes:'Pile 9V - noter date sur le boitier',recur:'yearly',done:false,doneDate:null},
+    {id:'def-8-'+uid(),name:'Tester detecteur fumee (DAAF)',room:'General',cat:'Securite',date:ds(y,m,28),notes:'Bouton test + verifier pile',recur:'monthly',done:false,doneDate:null},
+    {id:'def-9-'+uid(),name:'Changer pile detecteur fumee',room:'General',cat:'Remplacement',date:ds(y,m+6,1),notes:'Pile 9V - noter date sur le boitier',recur:'yearly',done:false,doneDate:null},
     
-    {id:uid(),name:'Nettoyer gouttieres',room:'Toiture',cat:'Nettoyage',date:ds(y,10,1),notes:'Avant hiver - feuilles et debris',recur:'yearly',done:false,doneDate:null},
-    {id:uid(),name:'Inspecter toiture',room:'Toiture',cat:'Inspection',date:ds(y,3,15),notes:'Tuiles, faitage, solins - maison de +30 ans vigilance renforcee',recur:'yearly',done:false,doneDate:null},
-    {id:uid(),name:'Traitement anti-mousse toiture',room:'Toiture',cat:'Entretien',date:ds(y,m+18,1),notes:'Appliquer au printemps',recur:'none',done:false,doneDate:null},
+    {id:'def-10-'+uid(),name:'Nettoyer gouttieres',room:'Toiture',cat:'Nettoyage',date:ds(y,10,1),notes:'Avant hiver - feuilles et debris',recur:'yearly',done:false,doneDate:null},
+    {id:'def-11-'+uid(),name:'Inspecter toiture',room:'Toiture',cat:'Inspection',date:ds(y,3,15),notes:'Tuiles, faitage, solins - maison de +30 ans vigilance renforcee',recur:'yearly',done:false,doneDate:null},
+    {id:'def-12-'+uid(),name:'Traitement anti-mousse toiture',room:'Toiture',cat:'Entretien',date:ds(y,m+18,1),notes:'Appliquer au printemps',recur:'none',done:false,doneDate:null},
     
-    {id:uid(),name:'Nettoyer filtre hotte',room:'Cuisine',cat:'Filtre',date:ds(y,m+1,1),notes:'Tremper dans eau chaude savonneuse',recur:'monthly',done:false,doneDate:null},
-    {id:uid(),name:'Changer charbon actif hotte',room:'Cuisine',cat:'Remplacement',date:ds(y,m+6,1),notes:'Si hotte sans evacuation exterieure',recur:'none',done:false,doneDate:null},
+    {id:'def-13-'+uid(),name:'Nettoyer filtre hotte',room:'Cuisine',cat:'Filtre',date:ds(y,m+1,1),notes:'Tremper dans eau chaude savonneuse',recur:'monthly',done:false,doneDate:null},
+    {id:'def-14-'+uid(),name:'Changer charbon actif hotte',room:'Cuisine',cat:'Remplacement',date:ds(y,m+6,1),notes:'Si hotte sans evacuation exterieure',recur:'none',done:false,doneDate:null},
     
-    {id:uid(),name:'Nettoyer filtre lave-vaisselle',room:'Cuisine',cat:'Nettoyage',date:ds(y,m+1,15),notes:'Filtre + bras asperseurs',recur:'monthly',done:false,doneDate:null},
-    {id:uid(),name:'Detartrer lave-vaisselle',room:'Cuisine',cat:'Entretien',date:ds(y,m+3,1),notes:'Pastille detartrante a vide',recur:'quarterly',done:false,doneDate:null},
+    {id:'def-15-'+uid(),name:'Nettoyer filtre lave-vaisselle',room:'Cuisine',cat:'Nettoyage',date:ds(y,m+1,15),notes:'Filtre + bras asperseurs',recur:'monthly',done:false,doneDate:null},
+    {id:'def-16-'+uid(),name:'Detartrer lave-vaisselle',room:'Cuisine',cat:'Entretien',date:ds(y,m+3,1),notes:'Pastille detartrante a vide',recur:'quarterly',done:false,doneDate:null},
     
-    {id:uid(),name:'Inspecter joints douche/baignoire',room:'Salle de bain',cat:'Inspection',date:ds(y,m+3,1),notes:'Moisissures, decollements - refaire si necessaire',recur:'quarterly',done:false,doneDate:null},
+    {id:'def-17-'+uid(),name:'Inspecter joints douche/baignoire',room:'Salle de bain',cat:'Inspection',date:ds(y,m+3,1),notes:'Moisissures, decollements - refaire si necessaire',recur:'quarterly',done:false,doneDate:null},
     
-    {id:uid(),name:'Tondre la pelouse',room:'Jardin',cat:'Jardin',date:ds(y,m+1,1),notes:'',recur:'monthly',done:false,doneDate:null},
-    {id:uid(),name:'Tailler haies et arbustes',room:'Jardin',cat:'Jardin',date:ds(y,2,15),notes:'Avant reprise vegetative',recur:'yearly',done:false,doneDate:null},
-    {id:uid(),name:'Traiter terrasse (hydrofuge)',room:'Terrasse',cat:'Entretien',date:ds(y,3,1),notes:'Nettoyer avant traitement',recur:'none',done:false,doneDate:null},
-    {id:uid(),name:'Entretien cabanon',room:'Jardin',cat:'Inspection',date:ds(y,3,20),notes:'Toiture, peinture, serrure',recur:'yearly',done:false,doneDate:null},
+    {id:'def-18-'+uid(),name:'Tondre la pelouse',room:'Jardin',cat:'Jardin',date:ds(y,m+1,1),notes:'',recur:'monthly',done:false,doneDate:null},
+    {id:'def-19-'+uid(),name:'Tailler haies et arbustes',room:'Jardin',cat:'Jardin',date:ds(y,2,15),notes:'Avant reprise vegetative',recur:'yearly',done:false,doneDate:null},
+    {id:'def-20-'+uid(),name:'Traiter terrasse (hydrofuge)',room:'Terrasse',cat:'Entretien',date:ds(y,3,1),notes:'Nettoyer avant traitement',recur:'none',done:false,doneDate:null},
+    {id:'def-21-'+uid(),name:'Entretien cabanon',room:'Jardin',cat:'Inspection',date:ds(y,3,20),notes:'Toiture, peinture, serrure',recur:'yearly',done:false,doneDate:null},
     
-    {id:uid(),name:'Graisser portail motorise',room:'Exterieur',cat:'Entretien',date:ds(y,m+6,1),notes:'Rails, cremaillere, charniere',recur:'yearly',done:false,doneDate:null},
-    {id:uid(),name:'Tester butees et securite portail',room:'Exterieur',cat:'Securite',date:ds(y,m+6,1),notes:'Verifier arret obstacle',recur:'yearly',done:false,doneDate:null},
+    {id:'def-22-'+uid(),name:'Graisser portail motorise',room:'Exterieur',cat:'Entretien',date:ds(y,m+6,1),notes:'Rails, cremaillere, charniere',recur:'yearly',done:false,doneDate:null},
+    {id:'def-23-'+uid(),name:'Tester butees et securite portail',room:'Exterieur',cat:'Securite',date:ds(y,m+6,1),notes:'Verifier arret obstacle',recur:'yearly',done:false,doneDate:null},
     
-    {id:uid(),name:'Verifier tableau electrique',room:'General',cat:'Securite',date:ds(y,m+3,1),notes:'Disjoncteurs, differentiel 30mA - maison de +30 ans',recur:'yearly',done:false,doneDate:null},
-    {id:uid(),name:'Inspecter cave / sous-sol',room:'General',cat:'Inspection',date:ds(y,m+2,1),notes:'Humidite, fissures, canalisations - age de la maison',recur:'yearly',done:false,doneDate:null},
+    {id:'def-24-'+uid(),name:'Verifier tableau electrique',room:'General',cat:'Securite',date:ds(y,m+3,1),notes:'Disjoncteurs, differentiel 30mA - maison de +30 ans',recur:'yearly',done:false,doneDate:null},
+    {id:'def-25-'+uid(),name:'Inspecter cave / sous-sol',room:'General',cat:'Inspection',date:ds(y,m+2,1),notes:'Humidite, fissures, canalisations - age de la maison',recur:'yearly',done:false,doneDate:null},
     
-    {id:uid(),name:'Obtenir devis facade / ravalement',room:'Exterieur',cat:'Renovation',date:ds(y,m+1,1),notes:'Comparer 3 devis - enduit, peinture ou bardage',recur:'none',done:false,doneDate:null},
-    {id:uid(),name:'Evaluer isolation combles',room:'General',cat:'Renovation',date:ds(y,m+2,1),notes:'Contacter artisan RGE - aides MaPrimeRenov disponibles',recur:'none',done:false,doneDate:null},
+    {id:'def-26-'+uid(),name:'Obtenir devis facade / ravalement',room:'Exterieur',cat:'Renovation',date:ds(y,m+1,1),notes:'Comparer 3 devis - enduit, peinture ou bardage',recur:'none',done:false,doneDate:null},
+    {id:'def-27-'+uid(),name:'Evaluer isolation combles',room:'General',cat:'Renovation',date:ds(y,m+2,1),notes:'Contacter artisan RGE - aides MaPrimeRenov disponibles',recur:'none',done:false,doneDate:null},
   ];
 }
 
@@ -1900,10 +1900,13 @@ function tstat(t){
   if(diff<0)return'urgent';if(diff<=30)return'soon';return'ok';
 }
 
+// Accents à l'affichage (les données gardent leurs libellés d'origine)
+var LB=[['General','Général'],['Exterieur','Extérieur'],['Facade','Façade'],['Securite','Sécurité'],['securite','sécurité'],['Renovation','Rénovation'],['poele','poêle'],['detecteur','détecteur'],['fumee','fumée'],['Detartrer','Détartrer'],['detartrante','détartrante'],['gouttieres','gouttières'],['debris','débris'],['Verifier','Vérifier'],['verifier','vérifier'],['vegetative','végétative'],['echangeur','échangeur'],['Obligatoire chaque annee','Obligatoire chaque année'],['bac a cendres','bac à cendres'],['Depot','Dépôt'],['reversible','réversible'],['decollements','décollements'],['refaire si necessaire','refaire si nécessaire'],['electrique','électrique'],['faitage','faîtage'],['renforcee','renforcée']].map(function(x){return [new RegExp('(^|[^A-Za-zÀ-ÿ])'+x[0]+'(?![A-Za-zÀ-ÿ])','g'),'$1'+x[1]];});
+function lb(v){v=String(v==null?'':v);LB.forEach(function(x){v=v.replace(x[0],x[1]);});return v;}
 function thtml(t){
   var st=tstat(t);
   var dl=t.done?('Fait le '+fd(t.doneDate)):(fd(t.date)+' - '+du(t.date));
-  var notes=t.notes?'<span style="color:var(--dim);font-size:12px"> - '+eh(t.notes)+'</span>':'';
+  var notes=t.notes?'<span style="color:var(--dim);font-size:12px"> - '+eh(lb(t.notes))+'</span>':'';
   var prest=t.prest?'<span style="color:var(--blue);font-size:12px"> | '+eh(t.prest)+'</span>':'';
   var clast=t.costLast?'<span style="color:var(--copper);font-size:12px"> '+eu(t.costLast)+'</span>':'';
   var rl={daily:'Quotidien',weekly:'Hebdo',monthly:'Mensuel',quarterly:'Trim.',semiannual:'Semestr.',yearly:'Annuel'};
@@ -1914,8 +1917,8 @@ function thtml(t){
   var dcls='date-lbl'+(st==='urgent'?' urgent':st==='soon'?' soon':'');
   var priIco=t.priority==='high'?'<span style="font-size:12px;">&#128308; </span>':t.priority==='low'?'<span style="font-size:12px;opacity:.5;">&#9898; </span>':'';
   return '<div class="ti"><span class="dot '+st+'"></span>'
-    +'<div class="ti-main"><div class="ti-name'+(t.done?' dt':'')+'" onclick="openEdit(\''+t.id+'\')" title="Modifier">'+eh(t.name)+notes+prest+clast+'</div>'
-    +'<div class="ti-meta"><span class="tag">'+eh(t.room)+'</span><span class="tag">'+eh(t.cat)+'</span>'+rec+'<span class="'+dcls+'">'+dl+'</span></div></div>'
+    +'<div class="ti-main"><div class="ti-name'+(t.done?' dt':'')+'" onclick="openEdit(\''+t.id+'\')" title="Modifier">'+eh(lb(t.name))+notes+prest+clast+'</div>'
+    +'<div class="ti-meta"><span class="tag">'+eh(lb(t.room))+'</span><span class="tag">'+eh(lb(t.cat))+'</span>'+rec+'<span class="'+dcls+'">'+dl+'</span></div></div>'
     +'<div class="ti-acts">'+db+ub+dlb+'</div></div>';
 }
 
@@ -1941,7 +1944,7 @@ function quickAdd(){
 function toggleTrvDetail(){
   var d=g('trv-detail'),b=document.querySelector('.add-form .add-expand-btn');
   if(!d)return;
-  if(d.classList.contains('open')){d.classList.remove('open');if(b)b.textContent='Plus d options...';}
+  if(d.classList.contains('open')){d.classList.remove('open');if(b)b.textContent='Plus d’options...';}
   else{d.classList.add('open');if(b)b.textContent='Moins d options';}
 }
 function toggleDetail(){
@@ -2016,8 +2019,8 @@ function renderStats(){
   var mFixes2=charges.reduce(function(s,ch){return s+chargeInMonth(ch,now2.getFullYear(),now2.getMonth());},0);
   var mDeps2=depenses.filter(function(d){return new Date(d.date).getMonth()===now2.getMonth()&&new Date(d.date).getFullYear()===now2.getFullYear();}).reduce(function(s,d){return s+(d.amount||0);},0);
   var cm=courMonth(now2.getFullYear(),now2.getMonth()),cavg=courAvg();
-  sv('s-budget',function(e){e.textContent=kf(Math.round(cm));});
-  sv('s-budget-sub',function(e){e.textContent=cavg?'€ sur ~'+kf(Math.round(cavg))+' € habituels':'€ de dépenses courantes';});
+  sv('s-budget',function(e){e.textContent=cm?kf(Math.round(cm)):'–';});
+  sv('s-budget-sub',function(e){e.textContent=!cm?'relevé pas encore importé':cavg?'€ sur ~'+kf(Math.round(cavg))+' € habituels':'€ de dépenses courantes';});
   sv('s-budget-bar',function(e){var r=cavg?cm/cavg:0;e.style.width=Math.min(100,Math.round(r*100))+'%';e.style.background=r>1?'var(--red)':(r>.85?'var(--amber)':'var(--green)');});
   
   var upcoming=tasks.filter(function(t){return!t.done;}).sort(function(a,b){return a.date.localeCompare(b.date);});
@@ -2256,10 +2259,10 @@ function renderDash(){
 }
 
 function trvMiniHtml(p,cls){
-  var zone=p.zone?'<span style="font-size:11px;color:var(--dim);">'+eh(p.zone)+'</span>':'';
+  var zone=p.zone?'<span style="font-size:11px;color:var(--dim);">'+eh(lb(p.zone))+'</span>':'';
   var spent=trvSpent(p);
   var info=spent?fmtEur(Math.round(spent)):( p.budget?'Est. '+fmtEur(Math.round(parseFloat(p.budget)||0)):'');
-  var SLBL={todo:'A planifier',wip:'En cours',paused:'En pause','done-s':'Terminé',done:'Terminé'};
+  var SLBL={todo:'À planifier',wip:'En cours',paused:'En pause','done-s':'Terminé',done:'Terminé'};
   var SCOL={todo:'var(--blue)',wip:'var(--amber)',paused:'var(--dim)','done-s':'var(--green)'};
   var sLabel=SLBL[p.status]||p.status;
   var sColor=SCOL[p.status]||'var(--dim)';
@@ -2354,7 +2357,7 @@ function togglePiece(hdr){
 function pad2(n){n=String(n);return n.length<2?'0'+n:n;}
 function renderCalMonth(){
   var cgEl=g('cg');if(cgEl)cgEl.className='';
-  var MN=['Janvier','Fevrier','Mars','Avril','Mai','Juin','Juillet','Aout','Septembre','Octobre','Novembre','Decembre'];
+  var MN=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
   var DN=['L','M','M','J','V','S','D'];
   var cg=g('cg');if(!cg)return;
   var base=new Date();
@@ -2513,7 +2516,7 @@ function renderHist(){
   var h='';
   dn.forEach(function(t){
     var ns=t.notes?'<span style="color:var(--dim)"> - '+eh(t.notes)+'</span>':'';
-    h+='<div class="hi"><span class="hdate">'+fd(t.doneDate||t.date)+'</span><span>'+eh(t.name)+ns+' <span style="color:var(--dim);font-size:12px;">'+eh(t.room)+'</span></span><span class="hbadge">FAIT</span></div>';
+    h+='<div class="hi"><span class="hdate">'+fd(t.doneDate||t.date)+'</span><span>'+eh(lb(t.name))+ns+' <span style="color:var(--dim);font-size:12px;">'+eh(lb(t.room))+'</span></span><span class="hbadge">FAIT</span></div>';
   });
   el.innerHTML=h;
 }
@@ -2972,9 +2975,12 @@ function ghMerge(local,remote){
     var noteTs=Math.max(locTs,remTs);
     return{note:note,noteTs:noteTs,actions:actions};
   }
+  // Appareil neuf : les tâches d'exemple (def-…) ne se mélangent pas aux vraies données synchronisées
+  var locT=local.tasks;
+  if(Array.isArray(remote.tasks)&&remote.tasks.length&&Array.isArray(locT)){var rid={};remote.tasks.forEach(function(t){rid[t.id]=1;});locT=locT.filter(function(t){return !/^def-/.test(String(t.id))||rid[t.id];});}
   return {
     v:3,ts:Date.now(),deleted:_deletedIds,
-    tasks:mergeArr(local.tasks,remote.tasks,'id'),
+    tasks:mergeArr(locT,remote.tasks,'id'),
     pellet:mergePellet(local.pellet,remote.pellet),
     renos:mergeArr(local.renos,remote.renos,'id'),
     travaux:mergeArr(local.travaux,remote.travaux,'id'),
@@ -3529,7 +3535,7 @@ function renderP(){
     var col=daysLeft<=7?'var(--red)':daysLeft<=14?'var(--amber)':'var(--green)';
     var icon=daysLeft<=7?'&#9888;':daysLeft<=14?'&#9888;':'&#9685;';
     e.innerHTML='<div style="margin-top:8px;padding:7px 10px;background:var(--bg3);border-radius:5px;border-left:3px solid '+col+';">'
-      +'<div style="font-size:11px;letter-spacing:.01em;text-transform:none;color:var(--dim);margin-bottom:3px;font-weight:600;">Autonomie estimee</div>'
+      +'<div style="font-size:11px;letter-spacing:.01em;text-transform:none;color:var(--dim);margin-bottom:3px;font-weight:600;">Autonomie estimée</div>'
       +'<div style="font-size:16px;font-family:var(--fd);letter-spacing:-.01em;color:'+col+';">'+icon+' ~'+daysLeft+' jours</div>'
       +'<div style="font-size:12px;color:var(--dim);margin-top:2px;">'+sacPerDay.toFixed(2)+' sac/jour &bull; '+stk+' sacs en stock</div>'
       +'<div style="font-size:13px;font-weight:600;margin-top:5px;color:'+(au.orderDays<=14?'var(--amber)':'var(--text)')+';">&#128666; '+pOrderLabel(au)+' <span style="font-weight:400;color:var(--dim);font-size:12px;">(stock sous '+(PD.thr||10)+' sacs)</span></div>'
@@ -3841,11 +3847,11 @@ function renderHero(type,elId,deltaId){
     var conso=last.index-prev.index;
     var unit=type==='elec'?'kWh':'m3';
     sv(deltaId,function(e){
-      e.textContent=(conso>=0?'+':'')+conso+' '+unit+' vs releve precedent';
+      e.textContent=(conso>=0?'+':'')+conso+' '+unit+' vs relevé précédent';
       e.className='cpt-card-delta '+(conso>0?'up':'down');
     });
   } else {
-    sv(deltaId,function(e){e.textContent='Premier releve';e.className='cpt-card-delta eq';});
+    sv(deltaId,function(e){e.textContent='Premier relevé';e.className='cpt-card-delta eq';});
   }
 }
 
@@ -3964,7 +3970,7 @@ function nrjD(){if(!nrjData)nrjData={ts:0,prixKwh:'0.20',prixM3:'4.50'};return n
 function pelletByMonth(){var o={};var L=(PD&&PD.logs)||{};Object.keys(L).forEach(function(sk){Object.keys(L[sk]||{}).forEach(function(ds){var k=ds.slice(0,7);o[k]=(o[k]||0)+(L[sk][ds]||0);});});return o;}
 function renderNrj(){
   var el=g('nrj-card');if(!el||!cptData)return;
-  var N=nrjD(),pk=parseFloat(N.prixKwh)||0,pm=parseFloat(N.prixM3)||0,ps=(PD&&parseFloat(PD.price))||0;
+  var N=nrjD(),pk=parseFloat(N.prixKwh)||0,pm=parseFloat(N.prixM3)||0,pa=parseFloat(N.aboElec)||0,ps=(PD&&parseFloat(PD.price))||0;
   var E=cptMonthly(cptData.elec),W=cptMonthly(cptData.eau),P=pelletByMonth(),rows={};
   function key(r){return r.y+'-'+('0'+(r.m+1)).slice(-2);}
   E.months.forEach(function(r){var k=key(r);(rows[k]=rows[k]||{k:k,cur:r.cur}).e=r.cur?r.proj:r.val;});
@@ -3976,13 +3982,14 @@ function renderNrj(){
   else{
     h+='<div style="display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 1fr;gap:4px 6px;font-size:12px;align-items:center;">'
       +'<div style="color:var(--dim);"></div><div style="color:var(--dim);text-align:right;">&#9889; Élec</div><div style="color:var(--dim);text-align:right;">&#128167; Eau</div><div style="color:var(--dim);text-align:right;">&#128293; Granulés</div><div style="color:var(--dim);text-align:right;">Total</div>';
-    ks.forEach(function(k){var r=rows[k],m=+k.slice(5)-1,ce=(r.e||0)*pk,cw=(r.w||0)*pm,cp=(r.p||0)*ps,t=ce+cw+cp;
+    ks.forEach(function(k){var r=rows[k],m=+k.slice(5)-1,ce=(r.e||0)*pk+(r.e?pa:0),cw=(r.w||0)*pm,cp=(r.p||0)*ps,t=ce+cw+cp;
       h+='<div style="color:var(--text);">'+MN[m]+(r.cur?' <span style="color:var(--dim);">(proj.)</span>':'')+'</div>'
         +'<div style="text-align:right;">'+eu(Math.round(ce))+'</div><div style="text-align:right;">'+eu(Math.round(cw))+'</div><div style="text-align:right;">'+(r.p?eu(Math.round(cp)):'–')+'</div><div style="text-align:right;font-weight:600;color:var(--copper);">'+eu(Math.round(t))+'</div>';});
     h+='</div>';
   }
   h+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--dim);align-items:center;">'
     +'<label style="display:flex;align-items:center;gap:4px;">kWh <input data-nrj="prixKwh" inputmode="decimal" value="'+eh(String(N.prixKwh))+'" style="width:64px;padding:4px 6px;font-size:12px;"> €</label>'
+    +'<label style="display:flex;align-items:center;gap:4px;">abo. élec <input data-nrj="aboElec" inputmode="decimal" value="'+eh(String(N.aboElec||''))+'" placeholder="0" style="width:58px;padding:4px 6px;font-size:12px;"> €/mois</label>'
     +'<label style="display:flex;align-items:center;gap:4px;">m³ <input data-nrj="prixM3" inputmode="decimal" value="'+eh(String(N.prixM3))+'" style="width:64px;padding:4px 6px;font-size:12px;"> €</label>'
     +'<span>sac : '+eu(ps)+' (onglet Poêle)</span></div>'
     +'<div class="mc-note" style="margin-top:4px;">Prix à vérifier sur vos factures Octopus et SAUR. Les granulés sont comptés le mois où le sac est mis dans le poêle.</div>';
@@ -4059,17 +4066,17 @@ function renderCpt(){
   sv('cpt-chart',function(e){e.innerHTML=chartH;});
   renderNrj();
   sv('cpt-chart-title',function(e){var full=MM.months.filter(function(x){return !x.cur;}),avg=full.length?full.reduce(function(s1,x){return s1+x.val;},0)/full.length:0;
-    e.innerHTML='Consommation '+(cptTab==='elec'?'électrique':'d’eau')+' par mois'+(avg?' <span style="font-weight:400;color:var(--dim);">· moyenne '+(unit==='kWh'?Math.round(avg):(Math.round(avg*10)/10).toString().replace('.',','))+' '+unit+'/mois</span>':'')
+    e.style.display='block';e.innerHTML='Consommation '+(cptTab==='elec'?'électrique':'d’eau')+' par mois'+(avg?' <span style="font-weight:400;color:var(--dim);">· moyenne '+(unit==='kWh'?Math.round(avg):(Math.round(avg*10)/10).toString().replace('.',','))+' '+unit+'/mois</span>':'')
       +'<div style="font-weight:400;font-size:11px;color:var(--dim);margin-top:2px;">Réparti au prorata des jours entre deux relevés'+(MM.cur?' · mois en cours en pointillés (projection)':'')+(function(){var f=MM.months.filter(function(x){return !x.cur;}),l=f[f.length-1];if(!l)return '';var ly=cptLastYear(cptTab,MM,l.y,l.m);if(!ly)return '';var MNL=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],dv=Math.round((l.val/ly.v-1)*100);return '<div style="margin-top:4px;color:var(--text);">'+MNL[l.m]+' '+l.y+' : '+Math.round(l.val)+' '+unit+' · '+(dv>=0?'+':'')+dv+' % vs '+MNL[l.m]+' '+(l.y-1)+' ('+String(Math.round(ly.v*10)/10).replace('.',',')+' '+unit+', '+ly.src+')</div>';})()
       +(MM.bad.length?' · <span style="color:var(--amber);">'+MM.bad.length+' relevé'+(MM.bad.length>1?'s':'')+' incohérent'+(MM.bad.length>1?'s':'')+' ignoré'+(MM.bad.length>1?'s':'')+' ('+MM.bad.map(function(x){return fd(x.date)+' : '+x.index;}).join(', ')+')</span>':'')+'</div>';});
 
   var hist=g('cpt-hist-list');if(!hist)return;
-  if(!data.length){hist.innerHTML='<div class="empty"><div class="eico">&#128202;</div>Aucun releve enregistre</div>';return;}
+  if(!data.length){hist.innerHTML='<div class="empty"><div class="eico">&#128202;</div>Aucun relevé enregistré</div>';return;}
   var h='';
   var rev=data.slice().reverse();
   rev.forEach(function(r,i){
     var prev=i<rev.length-1?rev[i+1]:null;
-    var conso=prev?((r.index-prev.index).toFixed(0)+' '+unit):'Premier releve';
+    var conso=prev?((r.index-prev.index).toFixed(0)+' '+unit):'Premier relevé';
     var consoUp=prev&&(r.index-prev.index)>0;
     h+='<div class="cpt-hist-row">'
       +'<span class="cpt-hist-date">'+fd(r.date)+'</span>'
@@ -4102,9 +4109,9 @@ function renderStats2(){
   sv('st-urg-y',function(e){e.textContent=urg.length;});
   sv('st-done-y',function(e){e.textContent=done.length;});
   sv('st-plan-y',function(e){e.textContent=plan.length;});
-  sv('st-cost-y',function(e){e.textContent=totalCost>0?Math.round(totalCost).toLocaleString('fr-FR'):'?';});
+  sv('st-cost-y',function(e){var nm=new Date().getMonth();e.textContent=done.filter(function(t){return new Date(t.doneDate).getMonth()===nm;}).length;});
 
-  var MN=['Jan','Fev','Mar','Avr','Mai','Jun','Jul','Aou','Sep','Oct','Nov','Dec'];
+  var MN=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
   var monthly=[];
   for(var i=0;i<12;i++){
     var mt=yearTasks.filter(function(t){return new Date(t.date).getMonth()===i;});
@@ -4126,13 +4133,13 @@ function renderStats2(){
       +'</div>';
   });
   mh+='</div><div style="display:flex;gap:12px;margin-top:8px;font-size:11px;color:var(--dim);">'
-    +'<span><span style="display:inline-block;width:8px;height:8px;background:var(--green);border-radius:2px;margin-right:4px;"></span>Effectuees</span>'
-    +'<span><span style="display:inline-block;width:8px;height:8px;background:var(--border);border-radius:2px;margin-right:4px;"></span>Planifiees</span>'
+    +'<span><span style="display:inline-block;width:8px;height:8px;background:var(--green);border-radius:2px;margin-right:4px;"></span>Effectuées</span>'
+    +'<span><span style="display:inline-block;width:8px;height:8px;background:var(--border);border-radius:2px;margin-right:4px;"></span>Planifiées</span>'
     +'</div>';
   sv('stats-monthly',function(e){e.innerHTML=mh;});
 
   var cats={};
-  yearTasks.forEach(function(t){var k=t.cat||'Autre';if(!cats[k])cats[k]={n:0,done:0};cats[k].n++;if(t.done)cats[k].done++;});
+  yearTasks.forEach(function(t){var k=lb(t.cat||'Autre');if(!cats[k])cats[k]={n:0,done:0};cats[k].n++;if(t.done)cats[k].done++;});
   var catKeys=Object.keys(cats).sort(function(a,b){return cats[b].n-cats[a].n;});
   var maxC=1;catKeys.forEach(function(k){if(cats[k].n>maxC)maxC=cats[k].n;});
   var ch='';
@@ -4148,10 +4155,10 @@ function renderStats2(){
       +'<div style="height:100%;width:'+pct+'%;background:var(--blue);border-radius:3px;"></div>'
       +'</div></div>';
   });
-  sv('stats-cats',function(e){e.innerHTML=ch||'<span style="color:var(--dim);font-size:12px;">Aucune donnee</span>';});
+  sv('stats-cats',function(e){e.innerHTML=ch||'<span style="color:var(--dim);font-size:12px;">Aucune donnée</span>';});
 
   var rooms={};
-  yearTasks.forEach(function(t){var k=t.room||'General';if(!rooms[k])rooms[k]={n:0,done:0};rooms[k].n++;if(t.done)rooms[k].done++;});
+  yearTasks.forEach(function(t){var k=lb(t.room||'General');if(!rooms[k])rooms[k]={n:0,done:0};rooms[k].n++;if(t.done)rooms[k].done++;});
   var roomKeys=Object.keys(rooms).sort(function(a,b){return rooms[b].n-rooms[a].n;});
   var maxR=1;roomKeys.forEach(function(k){if(rooms[k].n>maxR)maxR=rooms[k].n;});
   var rh='';
@@ -4166,7 +4173,7 @@ function renderStats2(){
       +'<div style="height:100%;width:'+pct+'%;background:var(--copper);border-radius:3px;"></div>'
       +'</div></div>';
   });
-  sv('stats-rooms',function(e){e.innerHTML=rh||'<span style="color:var(--dim);font-size:12px;">Aucune donnee</span>';});
+  sv('stats-rooms',function(e){e.innerHTML=rh||'<span style="color:var(--dim);font-size:12px;">Aucune donnée</span>';});
 
   var prests={};
   tasks.forEach(function(t){if(t.prest){if(!prests[t.prest])prests[t.prest]={tasks:[],cost:0};prests[t.prest].tasks.push(t.name);if(t.costLast)prests[t.prest].cost+=t.costLast;}});
@@ -4282,7 +4289,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v79';
+var APP_V='v80';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 function safeRenderAll(){try{renderAll();}catch(e){logErr((e&&e.message)+' @'+((e&&e.stack)||'').split('\n')[1]);}}
 window.addEventListener('error',function(e){logErr((e.message||'erreur')+' @'+(e.lineno||''));});
@@ -4567,7 +4574,7 @@ function renderBudget(){
     yl.forEach(function(y){opts+='<option value="'+y+'"'+(y===budgetYear?' selected':'')+'>'+y+'</option>';});
     e.innerHTML=opts;
   });
-  var MN=['Jan','Fev','Mar','Avr','Mai','Jun','Jul','Aou','Sep','Oct','Nov','Dec'];
+  var MN=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
   
   sv('bdg-total-ann',function(e){e.textContent=kf(bd.total);});
   sv('bdg-fixes-ann',function(e){e.textContent=kf(bd.fixes);});
@@ -4631,9 +4638,9 @@ function renderBudget(){
       +'<div class="bdg-cat-bg"><div class="bdg-cat-fill" style="width:'+Math.round(cats[k]/maxC*100)+'%;background:'+col+';"></div></div>'
       +'</div>';
   });
-  sv('bdg-cats',function(e){e.innerHTML=catsH||'<span style="color:var(--dim);font-size:12px;">Aucune donnee</span>';});
+  sv('bdg-cats',function(e){e.innerHTML=catsH||'<span style="color:var(--dim);font-size:12px;">Aucune donnée</span>';});
   
-  var MNF=['Janvier','Fevrier','Mars','Avril','Mai','Juin','Juillet','Aout','Septembre','Octobre','Novembre','Decembre'];
+  var MNF=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
   var cmi=now.getMonth();
   var cm=monthly[cmi];
   var cmH='<div style="font-family:var(--fd);font-size:28px;letter-spacing:-.01em;color:var(--copper);">'+eu(Math.round(cm.total))+'</div>'
@@ -4641,13 +4648,14 @@ function renderBudget(){
   if(cm.fixes)cmH+='<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);"><span style="color:var(--dim);">Charges fixes</span><span style="color:var(--blue);">'+eu(Math.round(cm.fixes))+'</span></div>';
   if(cm.travaux)cmH+='<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);"><span style="color:var(--dim);">Travaux</span><span style="color:var(--amber);">'+eu(Math.round(cm.travaux))+'</span></div>';
   if(cm.entretien)cmH+='<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;"><span style="color:var(--dim);">Entretien</span><span style="color:var(--green);">'+eu(Math.round(cm.entretien))+'</span></div>';
-  if(cm.deps)cmH+='<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;"><span style="color:var(--dim);">Depenses</span><span style="color:#c97eb8;">'+eu(Math.round(cm.deps))+'</span></div>';
-  if(!cm.total)cmH+='<div style="color:var(--dim);font-size:12px;">Aucune depense ce mois</div>';
+  if(cm.deps)cmH+='<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;"><span style="color:var(--dim);">Dépenses</span><span style="color:#c97eb8;">'+eu(Math.round(cm.deps))+'</span></div>';
+  if(!cm.total)cmH+='<div style="color:var(--dim);font-size:12px;">Aucune dépense ce mois</div>';
   var cmP=budgetMonth(curYear-1,cmi);
   var vNow=cm.travaux+cm.entretien+cm.deps,vPrev=cmP.travaux+cmP.entretien+cmP.deps;
   cmH+='<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);font-size:12px;color:var(--dim);line-height:1.7;">';
-  if(vPrev>0){var cpct=Math.round((vNow-vPrev)/vPrev*100);cmH+=MNF[cmi]+' '+(curYear-1)+' : <span style="color:var(--text);">'+eu(Math.round(vPrev))+'</span> hors charges fixes<br>'+MNF[cmi]+' '+curYear+' : <span style="color:var(--text);">'+eu(Math.round(vNow))+'</span> <span style="color:'+(cpct>0?'var(--red)':'var(--green)')+';">('+(cpct>0?'+':'')+cpct+'%)</span>';}
-  else cmH+='Comparaison avec '+MNF[cmi].toLowerCase()+' '+(curYear-1)+' : pas encore de donnees';
+  if(vPrev>0&&!vNow)cmH+=MNF[cmi]+' '+(curYear-1)+' : <span style="color:var(--text);">'+eu(Math.round(vPrev))+'</span> hors charges fixes<br>'+MNF[cmi]+' '+curYear+' : relevé pas encore importé';
+  else if(vPrev>0){var cpct=Math.round((vNow-vPrev)/vPrev*100);cmH+=MNF[cmi]+' '+(curYear-1)+' : <span style="color:var(--text);">'+eu(Math.round(vPrev))+'</span> hors charges fixes<br>'+MNF[cmi]+' '+curYear+' : <span style="color:var(--text);">'+eu(Math.round(vNow))+'</span> <span style="color:'+(cpct>0?'var(--red)':'var(--green)')+';">('+(cpct>0?'+':'')+cpct+'%)</span>';}
+  else cmH+='Comparaison avec '+MNF[cmi].toLowerCase()+' '+(curYear-1)+' : pas encore de données';
   cmH+='</div>';
   sv('bdg-this-month',function(e){e.innerHTML=cmH;});
   
@@ -4655,7 +4663,7 @@ function renderBudget(){
   if(!charges.length){
     clH='<div class="empty"><div class="eico">&#128178;</div>Aucune charge fixe.</div>';
   } else {
-    var CAT_ICO2={credit:'&#128179;',assurance:'&#127705;',investissement:'&#128200;',abonnement:'&#128241;',logement:'&#127968;',autre:'&#128203;',logement_old:'&#127968;',energie:'&#9889;',internet:'&#128241;',impots:'&#128203;'};
+    var CAT_ICO2={credit:'&#128179;',assurance:'&#128737;',investissement:'&#128200;',abonnement:'&#128241;',logement:'&#127968;',autre:'&#128203;',logement_old:'&#127968;',energie:'&#9889;',internet:'&#128241;',impots:'&#128203;'};
     var catOrder2=['credit','assurance','investissement','abonnement','logement','autre'];
     // Grouper par catégorie
     var cgroups={};
@@ -4740,7 +4748,7 @@ function renderBudget(){
   if(!depsYear.length){
     dpH='<div class="empty"><div class="eico">&#128203;</div>Aucune depense ponctuelle saisie</div>';
   } else {
-    var MN_F=['Janvier','Fevrier','Mars','Avril','Mai','Juin','Juillet','Aout','Septembre','Octobre','Novembre','Decembre'];
+    var MN_F=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
     var CAT_LBL=DEP_LBL,CAT_COL=DEP_COL,CAT_ICO=DEP_ICO;
     // Grouper par mois
     var mgroups={};
@@ -5107,7 +5115,7 @@ function renderTrv(){
     var over=totalEst>0&&totalSpent>totalEst*1.001;e.style.background=over?'var(--red)':pct>=90?'var(--green)':'var(--amber)';
   });
   var list=g('trv-list');if(!list)return;
-  var SLBL={todo:'A planifier',wip:'En cours',paused:'En pause','done-s':'Terminé',done:'Terminé'};
+  var SLBL={todo:'À planifier',wip:'En cours',paused:'En pause','done-s':'Terminé',done:'Terminé'};
   var SCOL={todo:'var(--blue)',wip:'var(--amber)',paused:'var(--dim)','done-s':'var(--green)'};
   var filt=trvFilter==='all'?trvProjs.slice():trvProjs.filter(function(p){return p.status===trvFilter;});
   var po={high:0,medium:1,low:2},so={wip:0,todo:1,paused:2,'done-s':3};
@@ -5148,7 +5156,7 @@ function renderTrv(){
       +'<span class="trv-pri '+priCls+'"></span>'
       +'<div style="flex:1;min-width:0;">'
       +'<div class="trv-name'+(p.status==='done-s'?' dp':'')+'">'+eh(p.name)+'</div>'
-      +'<div style="font-size:12px;color:var(--dim);margin-top:1px;">'+eh(p.zone)+(totalAchats?'<span style="color:var(--copper);margin-left:6px;">'+fmtEur(Math.round(totalAchats))+'</span>':'')+(est&&!totalAchats?'<span style="color:var(--dim);margin-left:6px;">Est. '+fmtEur(Math.round(est))+'</span>':'')+'</div>'
+      +'<div style="font-size:12px;color:var(--dim);margin-top:1px;">'+eh(lb(p.zone))+(totalAchats?'<span style="color:var(--copper);margin-left:6px;">'+fmtEur(Math.round(totalAchats))+'</span>':'')+(est&&!totalAchats?'<span style="color:var(--dim);margin-left:6px;">Est. '+fmtEur(Math.round(est))+'</span>':'')+'</div>'
       +'</div>'
       +'<span style="font-size:11px;padding:3px 8px;border-radius:10px;background:rgba(0,0,0,.25);color:'+sColor+';white-space:nowrap;flex-shrink:0;">'+SLBL[p.status]+'</span>'
       +'<span class="trv-chev">&#9660;</span>'
@@ -5157,7 +5165,7 @@ function renderTrv(){
       +'<div style="display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap;align-items:center;">'
       +'<select data-action="stat" data-pid="'+p.id+'" style="padding:5px 8px;font-size:12px;width:auto;">'+sopt+'</select>'
       +(est?'<span style="font-size:12px;color:var(--dim);">Budget : '+fmtEur(Math.round(est))+'</span>':'')
-      +'<button class="bi del" style="margin-left:auto;" data-action="del-proj" data-pid="'+p.id+'">&#10005; Supprimer</button>'
+      +'<button class="bi del" style="margin-left:auto;width:auto;padding:0 10px;" data-action="del-proj" data-pid="'+p.id+'">&#10005; Supprimer</button>'
       +'</div>'
       +'<div style="margin-bottom:6px;">'
       +(achatsH||'<div style="font-size:12px;color:var(--dim);font-style:italic;padding:4px 0;">Aucun achat saisi</div>')
@@ -5544,7 +5552,7 @@ function importData(input){
 function renderCal(){
   if(calMode==='month'){renderCalMonth();return;}
   var cg0=g('cg');if(cg0)cg0.className='cgrid';
-  var MN=['Janvier','Fevrier','Mars','Avril','Mai','Juin','Juillet','Aout','Septembre','Octobre','Novembre','Decembre'];
+  var MN=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
   var now=new Date(),cg=g('cg');if(!cg)return;
   var h='';
   window._calTaskMap={};
@@ -6053,7 +6061,7 @@ function renderDashWeek(){
     if(!x.items.length)h+='<div class="wk-empty">Rien de prévu ce jour-là</div>';
     var vis=x.items.filter(function(it){return (wkSel!==null||it.k!=='evt')&&!(wkSel===null&&it.k==='conge'&&it.cont&&i>0);});
     if(wkSel===null&&!vis.length){h=h.slice(0,h.lastIndexOf('<div class="wk-day">'));return;}
-    function row(it,sub){return '<div class="wk-it'+(sub?' sub':'')+(it.k==='charge'?' chg':'')+'" data-k="'+it.k+'" data-id="'+eh(String(it.id||''))+'">'+(it.k==='task'?'<button class="ck" data-done="'+eh(String(it.id))+'" aria-label="Marquer comme faite"></button>':'')+'<span class="ic">'+it.ico+'</span><span class="nm">'+eh(it.name||'')+'</span>'+(it.meta?'<span class="mt">'+eh(it.meta)+'</span>':'')+'</div>';}
+    function row(it,sub){return '<div class="wk-it'+(sub?' sub':'')+(it.k==='charge'?' chg':'')+'" data-k="'+it.k+'" data-id="'+eh(String(it.id||''))+'">'+(it.k==='task'?'<button class="ck" data-done="'+eh(String(it.id))+'" aria-label="Marquer comme faite"></button>':'')+'<span class="ic">'+it.ico+'</span><span class="nm">'+eh(it.name||'')+'</span>'+(it.meta?'<span class="mt">'+eh(lb(it.meta))+'</span>':'')+'</div>';}
     var chg=vis.filter(function(it){return it.k==='charge';});
     vis.forEach(function(it){if(it.k==='charge'&&chg.length>1)return;shown++;h+=row(it);});
     if(chg.length>1){
@@ -6377,7 +6385,7 @@ function eqWarranty(q){
   var t=new Date();t.setHours(0,0,0,0);
   var dd=Math.floor((new Date(q.warrantyEnd)-t)/86400000);
   var col=dd<0?'var(--dim)':dd<=60?'var(--amber)':'var(--green)';
-  var txt=dd<0?'Garantie expiree':'Garantie jusqu&#39;au '+fd(q.warrantyEnd);
+  var txt=dd<0?'Garantie expirée':'Garantie jusqu&#39;au '+fd(q.warrantyEnd);
   return '<span style="font-size:11px;padding:2px 7px;border:1px solid '+col+';color:'+col+';border-radius:10px;white-space:nowrap;">'+txt+'</span>';
 }
 function renderMaison(){
