@@ -1156,7 +1156,7 @@ body.light{--purple:#8a5fb8;}
       <button class="pbtn p" onclick="pStock(1)">+</button>
       <button class="pbtn m" onclick="pStock(-1)">&minus;</button>
     </div>
-    <div style="margin-top:6px;font-size:11px;color:var(--dim);">Le stock baisse tout seul à chaque sac mis dans le poêle.</div>
+    <div style="margin-top:6px;font-size:11px;color:var(--dim);">Le stock baisse tout seul à chaque sac mis dans le poêle.<span id="p-lieu"></span></div>
     <div id="pautonomy"></div>
     <div id="pstk-alert" style="display:none;"></div>
   </div>
@@ -3496,6 +3496,7 @@ function saveP(){if(PD){PD.u=Date.now();localStorage.setItem(PK,JSON.stringify(P
 function slbl(sk){var p=sk.split('-');return'Nov '+p[0]+' - Avr '+p[1];}
 
 function renderP(){
+  sv('p-lieu',function(e){e.textContent=PD&&PD.lieu?' Rangé : '+PD.lieu+'.':'';});
   if(!PD)return;
   if(!Array.isArray(PD.seasons))PD.seasons=[];
   if(!Array.isArray(PD.maint))PD.maint=[];
@@ -4289,7 +4290,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v80';
+var APP_V='v81';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 function safeRenderAll(){try{renderAll();}catch(e){logErr((e&&e.message)+' @'+((e&&e.stack)||'').split('\n')[1]);}}
 window.addEventListener('error',function(e){logErr((e.message||'erreur')+' @'+(e.lineno||''));});
