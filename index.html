@@ -4426,7 +4426,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v96';
+var APP_V='v97';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 // Écran ouvert remis à jour après une synchro (sauf si on est en train d'y écrire)
 function refreshView(){var v=_curView,a=document.activeElement,box=g('view-'+v);if(!box||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&box.contains(a)))return;
@@ -5257,10 +5257,11 @@ function renderTrv(){
       +'<span style="font-size:13px;padding:3px 8px;border-radius:10px;background:rgba(0,0,0,.25);color:'+sColor+';white-space:nowrap;flex-shrink:0;">'+SLBL[p.status]+'</span>'
       +'<span class="trv-chev">&#9660;</span>'
       +'</div>'
-      +'<div class="trv-body">'+notesH
+      +'<div class="trv-body">'+(p.photo?'<img data-trvimg="'+eh(p.photo)+'" data-action="photo" data-pid="'+p.id+'" alt="Photo du projet" src="'+(trvImgs()[p.photo]||'')+'" style="display:'+(trvImgs()[p.photo]?'block':'none')+';width:100%;border-radius:8px;margin-bottom:9px;cursor:pointer;">':'')+notesH
       +'<div style="display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap;align-items:center;">'
       +'<select data-action="stat" data-pid="'+p.id+'" style="padding:5px 8px;font-size:14px;width:auto;">'+sopt+'</select>'
       +(est?'<span style="font-size:14px;color:var(--dim);">Budget : '+fmtEur(Math.round(est))+'</span>':'')
+      +'<label class="bs" style="cursor:pointer;font-size:14px;padding:5px 10px;display:inline-flex;align-items:center;">&#128247;&nbsp;'+(p.photo?'Changer':'Photo')+'<input type="file" accept="image/*" style="display:none;" onchange="trvPickPhoto(this,\''+eh(p.id)+'\')"></label>'
       +'<button class="bi del" style="margin-left:auto;width:auto;padding:0 10px;" data-action="del-proj" data-pid="'+p.id+'">&#10005; Supprimer</button>'
       +'</div>'
       +'<div class="stit" style="margin:4px 0 6px;">Étapes'+(sN?' · '+sDone+'/'+sN:'')+'</div>'+stepsH
@@ -5280,6 +5281,7 @@ function renderTrv(){
   });
   if(nD)h+='</div></details>';
   list.innerHTML=h;
+  filt.forEach(function(p){if(p.photo)trvImgLoad(p.photo);});
   // Event delegation - un seul listener sur la liste
   list.onclick=function(ev){
     var el=ev.target;
@@ -5290,6 +5292,7 @@ function renderTrv(){
         var sid=el.getAttribute('data-sid');
         var bid=el.getAttribute('data-bid');
         if(action==='toggle'){trvToggle(pid);return;}
+        if(action==='photo'){var pp=trvProjs.find(function(x){return x.id===pid;});if(pp&&pp.photo)viewDoc(pp.photo);return;}
         if(action==='del-proj'){trvDel(pid);return;}
         if(action==='check-step'){trvCheckStep(pid,sid);return;}
         if(action==='del-step'){trvDelStepById(pid,sid);return;}
@@ -5323,6 +5326,38 @@ function addTrv(){
   trvProjs.unshift({id:uid(),name:n,zone:g('trv-zone').value,status:g('trv-status').value,priority:g('trv-priority').value,budget:g('trv-budget').value||0,contact:g('trv-contact').value.trim(),notes:g('trv-notes').value.trim(),steps:[],budget_lines:[],_o:true});
   g('trv-name').value='';g('trv-budget').value='';g('trv-contact').value='';g('trv-notes').value='';
   saveTrv();renderTrv();toast('Projet cree');
+}
+// Photo d'un projet : fichier dans le depot prive, copie gardee sur l'appareil pour la voir hors ligne
+var TRV_IMG='domicile_trvimg',_trvImg=null,_trvImgL={};
+function trvImgs(){if(!_trvImg){try{_trvImg=JSON.parse(localStorage.getItem(TRV_IMG)||'{}')||{};}catch(e){_trvImg={};}}return _trvImg;}
+function trvImgPut(path,url){
+  var I=trvImgs(),used={};trvProjs.forEach(function(p){if(p.photo)used[p.photo]=1;});used[path]=1;
+  Object.keys(I).forEach(function(k){if(!used[k])delete I[k];});I[path]=url;
+  try{localStorage.setItem(TRV_IMG,JSON.stringify(I));}catch(e){}
+}
+function trvImgLoad(path){
+  if(trvImgs()[path]||_trvImgL[path]||!ghToken()||typeof fetch!=='function')return;
+  _trvImgL[path]=1;
+  fetch(invoiceUrl(path)+'?ref='+GH_BRANCH+'&t='+Date.now(),{headers:ghHeaders(),cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();})
+  .then(function(buf){var by=new Uint8Array(buf),b64='';
+    if(by.length>2&&by[0]===0xFF&&by[1]===0xD8){var bin='',CH=0x8000;for(var i=0;i<by.length;i+=CH)bin+=String.fromCharCode.apply(null,by.subarray(i,i+CH));b64=btoa(bin);}
+    else b64=String(JSON.parse(new TextDecoder('utf-8').decode(by)).content).replace(/\s/g,'');
+    var url='data:image/jpeg;base64,'+b64;trvImgPut(path,url);_trvImgL[path]=0;
+    var im=document.querySelectorAll('img[data-trvimg]');for(var k=0;k<im.length;k++)if(im[k].getAttribute('data-trvimg')===path){im[k].src=url;im[k].style.display='block';}
+  }).catch(function(){_trvImgL[path]=0;});
+}
+function trvPickPhoto(inp,pid){
+  var f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  if(!ghToken()){toast('Synchro GitHub non configurée');return;}
+  var img=new Image(),url=URL.createObjectURL(f);
+  img.onload=function(){var k=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    var data=c.toDataURL('image/jpeg',0.75),path='photos/projet-'+pid+'-'+Date.now()+'.jpg';toast('Envoi de la photo…');
+    fetch(invoiceUrl(path),{method:'PUT',headers:ghHeaders(),body:JSON.stringify({message:'photo projet',content:data.split(',')[1],branch:GH_BRANCH})})
+    .then(function(r){if(r.status!==200&&r.status!==201)throw 0;var p=trvProjs.find(function(x){return x.id===pid;});if(!p)return;p.photo=path;trvImgPut(path,data);_trvO[pid]=1;saveTrv();renderTrv();toast('Photo enregistrée');})
+    .catch(function(){toast('Envoi impossible (hors ligne ?)');});};
+  img.onerror=function(){toast('Image illisible');};
+  img.src=url;
 }
 function trvToggle(id){var p=trvProjs.find(function(x){return x.id===id;});if(p)_trvO[id]=!_trvO[id];renderTrv();}
 function trvStat(id,st){var p=trvProjs.find(function(x){return x.id===id;});if(p){p.status=st;_trvO[p.id]=1;}saveTrv();renderTrv();toast('Mis a jour');}
