@@ -4426,7 +4426,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v95';
+var APP_V='v96';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 // Écran ouvert remis à jour après une synchro (sauf si on est en train d'y écrire)
 function refreshView(){var v=_curView,a=document.activeElement,box=g('view-'+v);if(!box||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&box.contains(a)))return;
@@ -5225,11 +5225,12 @@ function renderTrv(){
     var est=parseFloat(p.budget)||0;
     var priCls={high:'high',medium:'medium',low:'low'}[p.priority]||'medium';
     var sColor=SCOL[p.status]||'var(--dim)';
-    var stepsH='';
+    var stepsH='',sg='',sDone=(p.steps||[]).filter(function(s){return s.done;}).length,sN=(p.steps||[]).length;
     (p.steps||[]).forEach(function(s,si){
+      if((s.g||'')!==sg){sg=s.g||'';if(sg)stepsH+='<div style="font-size:14px;font-weight:600;color:var(--copper);margin:10px 0 5px;">'+eh(sg)+'</div>';}
       stepsH+='<div style="display:flex;align-items:center;gap:7px;padding:5px 8px;background:var(--bg2);border:1px solid var(--border);border-radius:4px;margin-bottom:3px;">'
-        +'<div style="width:15px;height:15px;border-radius:3px;background:'+(s.done?'var(--green)':'var(--bg3)')+';border:'+(s.done?'none':'1.5px solid var(--border)')+';display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:var(--bg);flex-shrink:0;" data-action="check-step" data-pid="'+p.id+'" data-sid="'+s.id+'">'+(s.done?'&#10003;':'')+'</div>'
-        +'<span style="flex:1;font-size:14px;'+(s.done?'text-decoration:line-through;color:var(--dim);':'color:var(--text);')+'">'+eh(s.name)+'</span>'
+        +'<div style="width:24px;height:24px;border-radius:5px;background:'+(s.done?'var(--green)':'var(--bg3)')+';border:'+(s.done?'none':'1.5px solid var(--dim)')+';display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;color:var(--bg);flex-shrink:0;" data-action="check-step" data-pid="'+p.id+'" data-sid="'+s.id+'">'+(s.done?'&#10003;':'')+'</div>'
+        +'<span data-action="check-step" data-pid="'+p.id+'" data-sid="'+s.id+'" style="flex:1;font-size:15px;line-height:1.35;cursor:pointer;'+(s.done?'text-decoration:line-through;color:var(--dim);':'color:var(--text);')+'">'+eh(s.name)+'</span>'
         +'<button style="background:transparent;border:1px solid var(--border);border-radius:3px;color:var(--dim);width:20px;height:20px;cursor:pointer;font-size:14px;" data-action="del-step" data-pid="'+p.id+'" data-sid="'+s.id+'">&#10005;</button>'
         +'</div>';
     });
@@ -5243,7 +5244,7 @@ function renderTrv(){
         +'</div>';
     });
     var totalAchats=(p.budget_lines||[]).reduce(function(s,b){return s+(parseFloat(b.amount)||0);},0);
-    var notesH=p.notes?'<div style="font-size:14px;color:var(--dim);padding:6px 9px;background:var(--bg3);border-radius:4px;border-left:3px solid var(--copper);margin-bottom:9px;">'+eh(p.notes)+'</div>':'';
+    var notesH=p.notes?'<div style="font-size:14px;color:var(--dim);padding:6px 9px;background:var(--bg3);border-radius:4px;border-left:3px solid var(--copper);margin-bottom:9px;white-space:pre-line;">'+eh(p.notes)+'</div>':'';
     var sopt='';
     ['todo','wip','paused','done-s'].forEach(function(v){sopt+='<option value="'+v+'"'+(p.status===v?' selected':'')+'>'+SLBL[v]+'</option>';});
     h+='<div class="trv-proj'+(_trvO[p.id]?' exp':'')+'" id="trp-'+p.id+'">'
@@ -5251,7 +5252,7 @@ function renderTrv(){
       +'<span class="trv-pri '+priCls+'"></span>'
       +'<div style="flex:1;min-width:0;">'
       +'<div class="trv-name'+(p.status==='done-s'?' dp':'')+'">'+eh(p.name)+'</div>'
-      +'<div style="font-size:14px;color:var(--dim);margin-top:1px;">'+eh(lb(p.zone))+(totalAchats?'<span style="color:var(--copper);margin-left:6px;">'+fmtEur(Math.round(totalAchats))+'</span>':'')+(est&&!totalAchats?'<span style="color:var(--dim);margin-left:6px;">Est. '+fmtEur(Math.round(est))+'</span>':'')+'</div>'
+      +'<div style="font-size:14px;color:var(--dim);margin-top:1px;">'+eh(lb(p.zone))+(totalAchats?'<span style="color:var(--copper);margin-left:6px;">'+fmtEur(Math.round(totalAchats))+'</span>':'')+(est&&!totalAchats?'<span style="color:var(--dim);margin-left:6px;">Est. '+fmtEur(Math.round(est))+'</span>':'')+(sN&&p.status!=='done-s'?'<span style="margin-left:6px;">'+sDone+'/'+sN+' étapes</span>':'')+'</div>'
       +'</div>'
       +'<span style="font-size:13px;padding:3px 8px;border-radius:10px;background:rgba(0,0,0,.25);color:'+sColor+';white-space:nowrap;flex-shrink:0;">'+SLBL[p.status]+'</span>'
       +'<span class="trv-chev">&#9660;</span>'
@@ -5262,6 +5263,11 @@ function renderTrv(){
       +(est?'<span style="font-size:14px;color:var(--dim);">Budget : '+fmtEur(Math.round(est))+'</span>':'')
       +'<button class="bi del" style="margin-left:auto;width:auto;padding:0 10px;" data-action="del-proj" data-pid="'+p.id+'">&#10005; Supprimer</button>'
       +'</div>'
+      +'<div class="stit" style="margin:4px 0 6px;">Étapes'+(sN?' · '+sDone+'/'+sN:'')+'</div>'+stepsH
+      +'<div style="display:flex;gap:5px;align-items:center;margin:6px 0 14px;">'
+      +'<input type="text" id="tsn-'+p.id+'" placeholder="Nouvelle étape..." style="flex:1;padding:7px 9px;font-size:14px;">'
+      +'<button class="bp" style="padding:7px 11px;font-size:14px;white-space:nowrap;" data-action="add-step" data-pid="'+p.id+'">+ Ajouter</button></div>'
+      +'<div class="stit" style="margin:4px 0 6px;">Dépenses du projet</div>'
       +'<div style="margin-bottom:6px;">'
       +(achatsH||'<div style="font-size:14px;color:var(--dim);font-style:italic;padding:4px 0;">Aucun achat saisi</div>')
       +'</div>'
@@ -5289,6 +5295,7 @@ function renderTrv(){
         if(action==='del-step'){trvDelStepById(pid,sid);return;}
         if(action==='del-bdg'){trvDelBdg(pid,bid);return;}
         if(action==='add-bdg'){trvAddBdg(pid);return;}
+        if(action==='add-step'){trvAddStep(pid);return;}
       }
       el=el.parentElement;
     }
