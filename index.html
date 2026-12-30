@@ -834,6 +834,12 @@ body.light{--purple:#8a5fb8;}
 .t2-s{font-size:14px;color:var(--dim);margin-top:2px;}
 .tw.late{color:var(--red);}.tw.now{color:var(--amber);}
 .t2-n{font-size:14px;color:var(--dim);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.d1{border-bottom:1px solid var(--border);}.d1:last-of-type{border-bottom:0;}.d1-r{display:flex;align-items:center;}
+.d1-m{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 4px;background:none;border:0;color:var(--text);font-family:var(--fb);font-size:15px;font-weight:500;text-align:left;cursor:pointer;}
+.d1-m .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.d1.o .nm{white-space:normal;padding:10px 0 4px;}
+.d1-l{flex:none;font-size:13px;font-weight:600;color:var(--red);}.d1-c{flex:none;font-size:22px;color:var(--dim);padding:0 4px;transition:transform .15s;}.d1.o .d1-c{transform:rotate(90deg);}
+.d1-d{padding:0 8px 12px 48px;font-size:14px;line-height:1.45;color:var(--text);}.d1-n{margin-top:4px;opacity:.85;white-space:pre-line;}.d1-d .bs{margin-top:10px;}
+.h-s{font-family:var(--fb);font-size:13px;font-weight:400;color:var(--text);opacity:.75;margin-left:4px;}
 .t2-c{flex:none;font-size:22px;color:var(--dim);padding:0 6px;cursor:pointer;}
 .tg-h{font-family:var(--fd);font-size:19px;font-weight:600;margin:20px 0 8px;}
 .tg-h span{font-family:var(--fb);font-size:14px;color:var(--dim);font-weight:500;margin-left:4px;}.tg-h.late{color:var(--red);}
@@ -2278,13 +2284,25 @@ function foldOpen(k,t,n){return '<details class="fold" data-fold="'+eh(k)+'"'+(f
 function foldGet(){try{return JSON.parse(localStorage.getItem(FOLD_KEY)||'{}')||{};}catch(e){return {};}}
 document.addEventListener('toggle',function(ev){var d=ev.target,k=d&&d.getAttribute&&d.getAttribute('data-fold');if(!k)return;var f=foldGet();if(!!f[k]===!!d.open)return;f[k]=d.open?1:0;try{localStorage.setItem(FOLD_KEY,JSON.stringify(f));}catch(e){}},true);
 function foldInit(){var f=foldGet();document.querySelectorAll('details[id^="fold-"],#view-dash [data-fold]').forEach(function(d){if(!d._i){d._i=1;d.open=!!f[d.getAttribute('data-fold')];}});}
+// Une tâche sur une ligne ; toucher la ligne ouvre le détail
+function dashTask(t){
+  var id="'"+t.id+"'",o=window._tdO===t.id,rl={daily:'tous les jours',weekly:'chaque semaine',monthly:'chaque mois',quarterly:'tous les 3 mois',semiannual:'tous les 6 mois',yearly:'chaque année'};
+  var n=Math.round((new Date(tod())-new Date(t.date))/864e5),m=[n>0?n+' jour'+(n>1?'s':'')+' de retard':'Aujourd’hui'];
+  if(t.room&&t.room!=='General'&&t.room!=='Général')m.push(eh(lb(t.room)));
+  if(rl[t.recur])m.push(rl[t.recur]);
+  if(t.prest)m.push(eh(t.prest));
+  return '<div class="d1'+(o?' o':'')+'"><div class="d1-r"><button class="tck" onclick="mDone('+id+')" aria-label="Marquer comme faite"></button>'
+    +'<button class="d1-m" aria-expanded="'+(o?'true':'false')+'" onclick="window._tdO='+(o?'null':id)+';renderDashToday()"><span class="nm">'+(t.alerte?'&#9200; ':t.priority==='high'?'&#128308; ':'')+eh(lb(t.name))+'</span>'
+    +(n>0&&!o?'<span class="d1-l">'+n+' j</span>':'')+'<span class="d1-c" aria-hidden="true">&#8250;</span></button></div>'
+    +(o?'<div class="d1-d"><div>'+m.join(' &middot; ')+'</div>'+(t.notes?'<div class="d1-n">'+eh(lb(t.notes))+'</div>':'')+'<button class="bs" onclick="openEdit('+id+')">Modifier</button></div>':'')+'</div>';
+}
 function renderDashToday(){
   var el=g('dash-today');if(!el)return;foldInit();
   var td=tod();
   var ts=tasks.filter(function(t){return !t.done&&t.date<=td;}).sort(function(a,b){return (b.alerte||0)-(a.alerte||0)||(a.priority==='high'?0:1)-(b.priority==='high'?0:1)||a.date.localeCompare(b.date);});
   var h='<div class="card today"><div class="today-h">À faire</div>';
-  var mx=window._tdAll?ts.length:3;
-  h+=ts.slice(0,mx).map(thtml).join('');
+  var mx=window._tdAll||ts.length<=6?ts.length:5;
+  h+=ts.slice(0,mx).map(dashTask).join('');
   if(ts.length>mx)h+='<button class="bs more" onclick="window._tdAll=1;renderDashToday()">Voir les '+(ts.length-mx)+' autres tâches à faire</button>';
   if(!ts.length)h+='<div class="today-0">Rien à faire aujourd’hui &#127811;</div>';
   el.innerHTML=h+'</div>';
@@ -2860,7 +2878,7 @@ function renderDashEvents(){
   upcoming.sort(function(a,b){return a.diff-b.diff||(a.time||'').localeCompare(b.time||'');});
   var cg=conges.filter(function(c){return c.start<=tod()&&c.end>=tod();});
   var ICO={birthday:'&#127881;',rdv:'&#128197;',evt:'&#11088;',fete:'&#127878;'};
-  var nT=upcoming.filter(function(e){return e.diff===0;}).length,mx=window._evAll?upcoming.length:nT+3;
+  var nT=upcoming.filter(function(e){return e.diff===0;}).length,n7=upcoming.filter(function(e){return e.diff<=7;}).length,mx=window._evAll?upcoming.length:n7;
   var h='';
   cg.forEach(function(c){h+='<div class="nxt-r"><span class="ic">&#127958;</span><div class="nxt-m"><div class="nm">'+eh(c.name)+'</div></div></div>';});
   if(!nT&&!cg.length)h+='<div class="today-0">Pas de rendez-vous aujourd’hui</div>';
@@ -2872,8 +2890,9 @@ function renderDashEvents(){
     var when=ev.diff===0?'':ev.diff===1?'Demain':dl.charAt(0).toUpperCase()+dl.slice(1);
     h+='<div class="nxt-r'+(ev.diff===0?' tdy':'')+'" data-action="dash-evt" data-id="'+ev.id+'"><span class="ic">'+(ICO[ev.type]||'&#11088;')+'</span><div class="nxt-m"><div class="nm">'+eh(ev.title)+whoTag(ev)+'</div><div class="t2-s">'+(when&&tm?when+' &middot; '+tm:when||tm||'Toute la journée')+'</div></div><span class="t2-c">&#8250;</span></div>';
   });
-  if(upcoming.length>nT+3)h+='<button class="bs more" onclick="window._evAll='+(window._evAll?0:1)+';renderDashEvents()">'+(window._evAll?'Réduire':'Voir les '+(upcoming.length-nT-3)+' autres')+'</button>';
-  if(upcoming.length>nT)sv('dash-next',function(e){e.innerHTML='<div class="card nxt"><div class="today-h">À venir</div>'+h+'</div>';});
+  if(upcoming.length>nT&&mx<=nT){var h0=h;sv('dash-now',function(e){e.innerHTML=h0;});h='<div class="today-0">Rien dans les 7 prochains jours</div>';}
+  if(upcoming.length>n7)h+='<button class="bs more" onclick="window._evAll='+(window._evAll?0:1)+';renderDashEvents()">'+(window._evAll?'Réduire à 7 jours':'Voir la suite ('+(upcoming.length-n7)+')')+'</button>';
+  if(upcoming.length>nT)sv('dash-next',function(e){e.innerHTML='<div class="card nxt"><div class="today-h">À venir <span class="h-s">7 prochains jours</span></div>'+h+'</div>';});
   else{sv('dash-now',function(e){e.innerHTML=h;});sv('dash-next',function(e){e.innerHTML='';});}
   el.onclick=function(ev3){
     var elx=ev3.target;
@@ -4426,7 +4445,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v97';
+var APP_V='v98';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 // Écran ouvert remis à jour après une synchro (sauf si on est en train d'y écrire)
 function refreshView(){var v=_curView,a=document.activeElement,box=g('view-'+v);if(!box||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&box.contains(a)))return;
