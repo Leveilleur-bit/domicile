@@ -1893,7 +1893,7 @@ function defT(){
     {id:'def-2-'+uid(),name:'Nettoyer bouches VMC',room:'Salle de bain',cat:'Nettoyage',date:ds(y,m+1,10),notes:'Depot de graisse et calcaire',recur:'yearly',done:false,doneDate:null},
     
     {id:'def-3-'+uid(),name:'Detartrer chauffe-eau',room:'General',cat:'Entretien',date:ds(y,m+2,10),notes:'Purger le groupe de securite',recur:'yearly',done:false,doneDate:null},
-    {id:'def-4-'+uid(),name:'Verifier anode chauffe-eau',room:'General',cat:'Inspection',date:ds(y,m+6,1),notes:'A changer si plus de 2/3 consommee - maison de +30 ans',recur:'yearly',done:false,doneDate:null},
+    {id:'def-4-'+uid(),name:'Verifier anode chauffe-eau',room:'General',cat:'Inspection',date:ds(y,m+6,1),notes:'A changer si plus de 2/3 consommee',recur:'yearly',done:false,doneDate:null},
     
     {id:'def-5-'+uid(),name:'Ramonage conduit poele',room:'Salon',cat:'Securite',date:ds(y,9,1),notes:'Obligatoire 2x/an - prevoir avant saison',recur:'none',done:false,doneDate:null},
     {id:'def-6-'+uid(),name:'Nettoyage complet poele',room:'Salon',cat:'Entretien',date:ds(y,9,15),notes:'Pot combustion, echangeur, cendres',recur:'yearly',done:false,doneDate:null},
@@ -1903,7 +1903,7 @@ function defT(){
     {id:'def-9-'+uid(),name:'Changer pile detecteur fumee',room:'General',cat:'Remplacement',date:ds(y,m+6,1),notes:'Pile 9V - noter date sur le boitier',recur:'yearly',done:false,doneDate:null},
     
     {id:'def-10-'+uid(),name:'Nettoyer gouttieres',room:'Toiture',cat:'Nettoyage',date:ds(y,10,1),notes:'Avant hiver - feuilles et debris',recur:'yearly',done:false,doneDate:null},
-    {id:'def-11-'+uid(),name:'Inspecter toiture',room:'Toiture',cat:'Inspection',date:ds(y,3,15),notes:'Tuiles, faitage, solins - maison de +30 ans vigilance renforcee',recur:'yearly',done:false,doneDate:null},
+    {id:'def-11-'+uid(),name:'Inspecter toiture',room:'Toiture',cat:'Inspection',date:ds(y,3,15),notes:'Tuiles, faitage, solins',recur:'yearly',done:false,doneDate:null},
     {id:'def-12-'+uid(),name:'Traitement anti-mousse toiture',room:'Toiture',cat:'Entretien',date:ds(y,m+18,1),notes:'Appliquer au printemps',recur:'none',done:false,doneDate:null},
     
     {id:'def-13-'+uid(),name:'Nettoyer filtre hotte',room:'Cuisine',cat:'Filtre',date:ds(y,m+1,1),notes:'Tremper dans eau chaude savonneuse',recur:'monthly',done:false,doneDate:null},
@@ -1922,7 +1922,7 @@ function defT(){
     {id:'def-22-'+uid(),name:'Graisser portail motorise',room:'Exterieur',cat:'Entretien',date:ds(y,m+6,1),notes:'Rails, cremaillere, charniere',recur:'yearly',done:false,doneDate:null},
     {id:'def-23-'+uid(),name:'Tester butees et securite portail',room:'Exterieur',cat:'Securite',date:ds(y,m+6,1),notes:'Verifier arret obstacle',recur:'yearly',done:false,doneDate:null},
     
-    {id:'def-24-'+uid(),name:'Verifier tableau electrique',room:'General',cat:'Securite',date:ds(y,m+3,1),notes:'Disjoncteurs, differentiel 30mA - maison de +30 ans',recur:'yearly',done:false,doneDate:null},
+    {id:'def-24-'+uid(),name:'Verifier tableau electrique',room:'General',cat:'Securite',date:ds(y,m+3,1),notes:'Disjoncteurs, differentiel 30mA',recur:'yearly',done:false,doneDate:null},
     {id:'def-25-'+uid(),name:'Inspecter cave / sous-sol',room:'General',cat:'Inspection',date:ds(y,m+2,1),notes:'Humidite, fissures, canalisations - age de la maison',recur:'yearly',done:false,doneDate:null},
     
     {id:'def-26-'+uid(),name:'Obtenir devis facade / ravalement',room:'Exterieur',cat:'Renovation',date:ds(y,m+1,1),notes:'Comparer 3 devis - enduit, peinture ou bardage',recur:'none',done:false,doneDate:null},
@@ -2246,7 +2246,7 @@ function renderDashAlerts(){
     if(typeof vtDue==='function')vtDue().forEach(function(x){var dd=Math.round((new Date(x.date)-new Date(tod()))/864e5);if(dd<=x.warn)A.push({k:'vt-'+x.veh.id+'-'+x.k+'-'+x.date,ico:'&#128663;',t:x.lbl+' : '+(x.veh.nom||'véhicule'),s:dd<0?'en retard depuis le '+fd(x.date):'à faire avant le '+fd(x.date)+' ('+(dd===0?'aujourd’hui':'dans '+dd+' j')+')',go:'voiture'});});
     if(typeof cptAlerts==='function')cptAlerts().forEach(function(a){A.push(a);});
     // rappels annuels
-    if(now.getMonth()===10||(now.getMonth()===11&&now.getDate()<=15))A.push({k:'april-'+now.getFullYear(),ico:'&#128196;',t:'Assurance emprunteur : nouvel \u00e9ch\u00e9ancier',s:'April envoie la cotisation '+(now.getFullYear()+1)+' : ajoute-le dans Documents',go:'maison'});
+    if(now.getMonth()===10||(now.getMonth()===11&&now.getDate()<=15))A.push({k:'assemp-'+now.getFullYear(),ico:'&#128196;',t:'Assurance emprunteur : nouvel \u00e9ch\u00e9ancier',s:'L’assureur envoie la cotisation '+(now.getFullYear()+1)+' : ajoute-le dans Documents',go:'maison'});
     A=A.filter(function(a){return !hid[a.k];});
     if(!A.length){e.innerHTML='';return;}
     var h='<div class="card" style="padding:10px 14px;margin-bottom:14px;"><div style="font-size:14px;color:var(--dim);margin-bottom:4px;">\u00c0 surveiller</div>';
