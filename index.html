@@ -4123,9 +4123,9 @@ function prevLast(){var p=((compte&&compte.pts)||[]).slice().sort(function(a,b){
 function addD(ds,n){var a=ds.split('-'),u=new Date(Date.UTC(+a[0],+a[1]-1,+a[2]+n));return u.toISOString().slice(0,10);}
 function prevCalc(){
   var L=prevLast(),hab=prevHab();if(!L||!hab)return null;
-  var S=simD(),out=[{d:L.d,v:L.v}],v=L.v,ends=[],a=L.d.split('-'),end=isoD(new Date(+a[0],+a[1]+1,0)),fixN={},d=L.d,perDay=hab/30.4;
+  var S=simD(),out=[{d:L.d,v:L.v}],v=L.v,ends=[],a=L.d.split('-'),end=isoD(new Date(+a[0],+a[1]+1,0)),av=+L.av||0,d=L.d,perDay=hab/30.4;
   while(d<end){d=addD(d,1);var q=d.split('-'),y=+q[0],m=+q[1]-1,dy=+q[2],dim=new Date(y,m+1,0).getDate(),mv=0,why=[];
-    if(dy===2){mv+=S.vers*2;why.push('versements');}
+    if(dy===2){mv+=S.vers*2-av;av=0;why.push('versements');}
     if(dy===5&&+S.caf)mv+=+S.caf;
     charges.forEach(function(ch){if(!ch.date||/liss/i.test(ch.name||'')||!chargeActive(ch,y,m))return;var c=new Date(ch.date);if(Math.min(c.getDate(),dim)!==dy)return;
       if(ch.freq==='quarterly'?(m-c.getMonth()+12)%3!==0:ch.freq==='yearly'?m!==c.getMonth():false)return;mv-=parseFloat(ch.amount)||0;});
@@ -4164,7 +4164,9 @@ function renderPrev(){
   el.innerHTML=h;
 }
 function prevAdd(ev){ev.preventDefault();var i=g('prev-v'),t=String(i.value).replace(/[−–]/g,'-').replace(/[^0-9,.\-]/g,'').replace(',','.'),v=parseFloat(t);if(isNaN(v)){toast('Entre un montant, par exemple 850');return;}
-  if(!compte)compte={ts:0,pts:[],hab:{}};var d=tod();compte.pts=(compte.pts||[]).filter(function(x){return x.d!==d;});compte.pts.push({d:d,v:v});compte.pts=compte.pts.slice(-60);compte.ts=Date.now();
+  if(!compte)compte={ts:0,pts:[],hab:{}};var d=tod(),dj=+d.slice(8,10),sv0=simD().vers,av=0;
+  // en fin de mois, les versements du mois suivant sont parfois déjà arrivés
+  if(dj>=25||dj===1){if(confirm('Un versement pour le mois '+(dj===1?'qui commence':'prochain')+' ('+eu(sv0)+') est-il déjà compris dans ce solde ?\n\nOK = oui, Annuler = non')){av=sv0;if(confirm('Et le deuxième versement aussi ?\n\nOK = oui, Annuler = non'))av=sv0*2;}}compte.pts=(compte.pts||[]).filter(function(x){return x.d!==d;});compte.pts.push(av?{d:d,v:v,av:av}:{d:d,v:v});compte.pts=compte.pts.slice(-60);compte.ts=Date.now();
   try{localStorage.setItem(CPJ_KEY,JSON.stringify(compte));}catch(e){}scheduleGhPush();i.blur();renderPrev();renderDashPrev();toast('Solde enregistré');}
 function renderDashPrev(){var el=g('dash-prev');if(!el)return;var P=prevCalc();if(!P){el.innerHTML='';return;}
   var E=prevMain(P),D=prevDay(P,E),old=P.age>8;
@@ -4445,7 +4447,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v98';
+var APP_V='v100';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 // Écran ouvert remis à jour après une synchro (sauf si on est en train d'y écrire)
 function refreshView(){var v=_curView,a=document.activeElement,box=g('view-'+v);if(!box||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&box.contains(a)))return;
