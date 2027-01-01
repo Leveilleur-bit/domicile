@@ -4145,7 +4145,7 @@ function renderPrev(){
   if(P){
     var E=prevMain(P),D=prevDay(P,E),bad=E.v<0;
     h+='<div style="margin:12px 0 2px;font-size:14px;color:var(--dim);">Fin '+PMN[E.m]+'</div><div style="font-family:var(--fd);font-size:34px;line-height:1.1;color:'+(bad?'var(--red)':E.v<500?'var(--amber)':'var(--green)')+';">≈ '+prevE(E.v)+'</div>'
-      +'<div class="t2-s">à 500 € près, au rythme de vos 3 derniers mois</div>';
+      +'<div class="t2-s">à 500 € près, hors travaux, au rythme de vos 3 derniers mois</div>';
     if(D)h+='<div style="margin-top:10px;font-size:15px;">'+(D.max>0?'Pour finir à zéro : <b>'+eu(Math.round(D.max))+' par jour</b> <span class="t2-s">(d’habitude '+eu(Math.round(P.hab/30.4))+')</span>':'Même sans rien dépenser, il manquerait de l’argent.')+(bad?'<br>Ou ajouter environ <b>'+eu(Math.ceil(-E.v/20)*10)+' chacun</b>.':'')+'</div>';
     // courbe
     var W=340,H=130,X=P.out,mn=0,mx=0;X.forEach(function(o){mn=Math.min(mn,o.v);mx=Math.max(mx,o.v);});var pad=(mx-mn)*.08||1;mn-=pad;mx+=pad;
@@ -4160,7 +4160,7 @@ function renderPrev(){
   }else h+='<div class="t2-s" style="margin:8px 0;">Entre le solde affiché par ta banque : l’appli prévoit la fin du mois à partir de vos prélèvements et de vos habitudes.</div>';
   if(P&&P.age>8)h+='<div style="margin-top:10px;color:var(--amber);font-size:14px;">Solde vieux de '+P.age+' jours : mets-le à jour pour une prévision juste.</div>';
   h+='<form onsubmit="prevAdd(event)" style="display:flex;gap:8px;margin-top:12px;"><input id="prev-v" inputmode="text" autocomplete="off" placeholder="Solde du jour en €" style="flex:1;min-width:0;"><button class="bp" type="submit">OK</button></form>'
-    +'<details style="margin-top:10px;"><summary class="t2-s" style="cursor:pointer;">Comment c’est calculé ?</summary><div class="t2-s" style="padding-top:6px;line-height:1.5;">Solde saisi, plus vos versements ('+eu(simD().vers)+' chacun, réglables dans le simulateur) et la CAF, moins les charges fixes à leur date, moins '+eu(Math.round(prevHab()))+' par mois de dépenses courantes. Les achats de plus de 400 € et la taxe foncière ne sont pas prévus. Testé sur 21 mois passés.</div></details>';
+    +'<details style="margin-top:10px;"><summary class="t2-s" style="cursor:pointer;">Comment c’est calculé ?</summary><div class="t2-s" style="padding-top:6px;line-height:1.5;">Solde saisi, plus vos versements ('+eu(simD().vers)+' chacun, réglables dans le simulateur) et la CAF, moins les charges fixes à leur date, moins '+eu(Math.round(prevHab()))+' par mois de dépenses courantes. Les travaux, les achats de plus de 400 € et la taxe foncière ne sont pas comptés : à prévoir en plus.</div></details>';
   el.innerHTML=h;
 }
 function prevAdd(ev){ev.preventDefault();var i=g('prev-v'),t=String(i.value).replace(/[−–]/g,'-').replace(/[^0-9,.\-]/g,'').replace(',','.'),v=parseFloat(t);if(isNaN(v)){toast('Entre un montant, par exemple 850');return;}
@@ -4447,7 +4447,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v100';
+var APP_V='v101';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 // Écran ouvert remis à jour après une synchro (sauf si on est en train d'y écrire)
 function refreshView(){var v=_curView,a=document.activeElement,box=g('view-'+v);if(!box||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&box.contains(a)))return;
