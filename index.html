@@ -4137,16 +4137,15 @@ var PMN=['janvier','février','mars','avril','mai','juin','juillet','août','sep
 function prevE(v){return (v<0?'−':'')+eu(Math.abs(Math.round(v/10)*10));}
 // Fin de mois à regarder : le mois en cours, ou le suivant dans les 5 derniers jours
 function prevMain(P){var t=tod(),e=P.ends.filter(function(x){return x.d>=t;}),f=e[0]||P.ends[P.ends.length-1];if(e[1]&&(new Date(f.d)-new Date(t))/864e5<5)f=e[1];return f;}
-function prevDay(P,E){var t=tod()>P.L.d?tod():P.L.d,n=Math.round((new Date(E.d)-new Date(t))/864e5);return n>0?{n:n,max:P.hab/30.4+E.v/n}:null;}
 function renderPrev(){
   var el=g('prev-card');if(!el)return;if(el.contains(document.activeElement)&&/INPUT/.test(document.activeElement.tagName))return;
   var P=prevCalc(),h='<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;"><b style="font-size:16px;">Prévision du compte joint</b>'+(P?'<span class="t2-s">'+eu(P.L.v)+' le '+fd(P.L.d).replace(/ \d{4}$/,'')+'</span>':'')+'</div>';
   if(!prevHab()){el.style.display='none';return;}el.style.display='';
   if(P){
-    var E=prevMain(P),D=prevDay(P,E),bad=E.v<0;
+    var E=prevMain(P),bad=E.v<0;
     h+='<div style="margin:12px 0 2px;font-size:14px;color:var(--dim);">Fin '+PMN[E.m]+'</div><div style="font-family:var(--fd);font-size:34px;line-height:1.1;color:'+(bad?'var(--red)':E.v<500?'var(--amber)':'var(--green)')+';">≈ '+prevE(E.v)+'</div>'
       +'<div class="t2-s">à 500 € près, hors travaux, au rythme de vos 3 derniers mois</div>';
-    if(D)h+='<div style="margin-top:10px;font-size:15px;">'+(D.max>0?'Pour finir à zéro : <b>'+eu(Math.round(D.max))+' par jour</b> <span class="t2-s">(d’habitude '+eu(Math.round(P.hab/30.4))+')</span>':'Même sans rien dépenser, il manquerait de l’argent.')+(bad?'<br>Ou ajouter environ <b>'+eu(Math.ceil(-E.v/20)*10)+' chacun</b>.':'')+'</div>';
+    if(bad)h+='<div style="margin-top:10px;font-size:15px;">Il manquerait environ <b>'+eu(Math.ceil(-E.v/20)*10)+' chacun</b>.</div>';
     // courbe
     var W=340,H=130,X=P.out,mn=0,mx=0;X.forEach(function(o){mn=Math.min(mn,o.v);mx=Math.max(mx,o.v);});var pad=(mx-mn)*.08||1;mn-=pad;mx+=pad;
     var fx=function(i){return 4+i*(W-8)/(X.length-1);},fy=function(v){return 6+(mx-v)/(mx-mn)*(H-26);},pts=X.map(function(o,i){return fx(i).toFixed(1)+','+fy(o.v).toFixed(1);});
@@ -4169,10 +4168,10 @@ function prevAdd(ev){ev.preventDefault();var i=g('prev-v'),t=String(i.value).rep
   if(dj>=25||dj===1){if(confirm('Un versement pour le mois '+(dj===1?'qui commence':'prochain')+' ('+eu(sv0)+') est-il déjà compris dans ce solde ?\n\nOK = oui, Annuler = non')){av=sv0;if(confirm('Et le deuxième versement aussi ?\n\nOK = oui, Annuler = non'))av=sv0*2;}}compte.pts=(compte.pts||[]).filter(function(x){return x.d!==d;});compte.pts.push(av?{d:d,v:v,av:av}:{d:d,v:v});compte.pts=compte.pts.slice(-60);compte.ts=Date.now();
   try{localStorage.setItem(CPJ_KEY,JSON.stringify(compte));}catch(e){}scheduleGhPush();i.blur();renderPrev();renderDashPrev();toast('Solde enregistré');}
 function renderDashPrev(){var el=g('dash-prev');if(!el)return;var P=prevCalc();if(!P){el.innerHTML='';return;}
-  var E=prevMain(P),D=prevDay(P,E),old=P.age>8;
+  var E=prevMain(P),old=P.age>8;
   el.innerHTML='<div class="card prevl" onclick="goView(\'budget\');var c=g(\'prev-card\');if(c)c.scrollIntoView({block:\'center\'});"><span style="font-size:20px;">&#128182;</span><div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:500;">'
     +(old?'Compte joint : solde à mettre à jour':'Fin '+PMN[E.m]+' : <span style="color:'+(E.v<0?'#ff8a75':E.v<500?'var(--amber)':'var(--green)')+';">≈ '+prevE(E.v)+'</span>')+'</div><div class="t2-s">'
-    +(old?'Dernier : il y a '+P.age+' jours':D&&D.max>0?eu(Math.round(D.max))+' par jour pour finir à zéro':'Compte joint, à 500 € près')+'</div></div><span class="t2-c">&#8250;</span></div>';}
+    +(old?'Dernier : il y a '+P.age+' jours':'Compte joint, à 500 € près, hors travaux')+'</div></div><span class="t2-c">&#8250;</span></div>';}
 function renderSim(){
   renderPrev();
   var body=g('sim-body');if(!body)return;
@@ -4447,7 +4446,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v103';
+var APP_V='v104';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 // Écran ouvert remis à jour après une synchro (sauf si on est en train d'y écrire)
 function refreshView(){var v=_curView,a=document.activeElement,box=g('view-'+v);if(!box||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&box.contains(a)))return;
