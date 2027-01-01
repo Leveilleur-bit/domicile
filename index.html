@@ -4446,7 +4446,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v104';
+var APP_V='v105';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 // Écran ouvert remis à jour après une synchro (sauf si on est en train d'y écrire)
 function refreshView(){var v=_curView,a=document.activeElement,box=g('view-'+v);if(!box||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&box.contains(a)))return;
@@ -5990,7 +5990,13 @@ function renderPerso(){
   if(!psData){try{psData=JSON.parse(localStorage.getItem(PS_KEY)||'null');}catch(e){}}
   if(!psData){w.innerHTML='<div class="mc-note">Espace perso '+PN()+' : chargement…</div>';persoPull();return;}
   var D=psData,sum=function(a){return (a||[]).reduce(function(s1,x){return s1+(parseFloat(x.m)||0);},0);};
-  var rev=sum(D.revenus),sor=sum(D.sorties),r13=(parseFloat(D.treizieme)||0)/12,reste=rev+r13-sor;
+  // mx : montant d'un revenu propre à certains mois (congé, prime…), sinon montant habituel
+  function revAt(ym){return (D.revenus||[]).reduce(function(s1,x){return s1+(parseFloat(x.mx&&x.mx[ym]!=null?x.mx[ym]:x.m)||0);},0);}
+  function ymAt(i){var n=new Date();return isoD(new Date(n.getFullYear(),n.getMonth()+i,1)).slice(0,7);}
+  var rev=revAt(ymAt(0)),sor=sum(D.sorties),r13=(parseFloat(D.treizieme)||0)/12,reste=rev+r13-sor,an=0,exc='',ML=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  for(var qi=0;qi<12;qi++){var qy=ymAt(qi),qr=revAt(qy);an+=qr+r13-sor;
+    if((D.revenus||[]).some(function(x){return x.mx&&x.mx[qy]!=null;}))exc+='<div class="mc-row"><span>'+ML[+qy.slice(5)-1]+(D.mxl&&D.mxl[qy]?' <span style="color:var(--dim);font-size:13px;">'+eh(D.mxl[qy])+'</span>':'')+'</span><span class="v">'+eu(Math.round(qr))+'</span></div>';}
+  if(exc)exc='<div class="mc-note" style="margin:10px 0 4px;font-weight:600;color:var(--text);">Revenus des mois particuliers</div>'+exc;
   function rows(k,lbl){return '<div class="mc-note" style="margin:10px 0 4px;font-weight:600;color:var(--text);">'+lbl+'</div>'+(D[k]||[]).map(function(x,i){return '<div style="display:flex;gap:6px;margin-bottom:5px;"><input data-ps="'+k+'" data-i="'+i+'" data-f="l" value="'+eh(x.l||'')+'" style="flex:1;font-size:14px;padding:6px 8px;"><input data-ps="'+k+'" data-i="'+i+'" data-f="m" inputmode="decimal" value="'+eh(String(x.m==null?'':x.m))+'" style="width:84px;font-size:14px;padding:6px 8px;text-align:right;"><button class="bi" data-psdel="'+k+'" data-i="'+i+'" style="width:30px;height:30px;font-size:14px;">&#10005;</button></div>';}).join('')+'<button class="bs" data-psadd="'+k+'" style="font-size:14px;padding:4px 10px;">+ Ajouter</button>';}
   var h='<details class="card" style="padding:12px 14px;"'+(w._open?' open':'')+'><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;"><span style="font-size:14px;color:var(--dim);">&#128274; Perso · '+PN()+'</span><span style="font-size:14px;color:var(--dim);">'+(w._open?'':(rev?'reste ≈ '+eu(Math.round(reste))+'/mois':'à compléter'))+'</span></summary>'
     +'<div style="margin-top:10px;">'
@@ -5998,8 +6004,8 @@ function renderPerso(){
     +(r13?'<div class="mc-row"><span>13e mois lissé</span><span class="v">+'+eu(Math.round(r13))+'</span></div>':'')
     +'<div class="mc-row"><span>Sorties</span><span class="v">−'+eu(Math.round(sor))+'</span></div>'
     +'<div class="mc-row tot"><span>Reste pour les dépenses perso</span><span class="v" style="color:'+(reste>=0?'var(--green)':'var(--red)')+';">'+eu(Math.round(reste))+'</span></div>'
-    +'<div class="mc-note">Sans 13e mois : '+eu(Math.round(rev-sor))+'/mois · sur un an : ≈ '+eu(Math.round(reste*12))+'</div>'
-    +rows('revenus','Revenus mensuels')
+    +'<div class="mc-note">Sans 13e mois : '+eu(Math.round(rev-sor))+'/mois · sur un an : ≈ '+eu(Math.round(an))+'</div>'+exc
+    +rows('revenus',exc?'Revenus mensuels habituels':'Revenus mensuels')
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px;"><span>13e mois (montant annuel)</span><input data-psk="treizieme" inputmode="decimal" value="'+eh(String(D.treizieme||''))+'" style="width:84px;font-size:14px;padding:6px 8px;text-align:right;"></div>'
     +rows('sorties','Sorties mensuelles')
     +rows('epargne','Épargne')
