@@ -492,7 +492,7 @@ html.ov-open,html.ov-open body{overflow:hidden;}
 .bdg-cat-bg{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;}
 .bdg-cat-fill{height:100%;border-radius:3px;transition:width .4s;}
 /* Graphe mensuel */
-.bdg-month-chart{display:flex;align-items:flex-end;gap:4px;height:160px;margin-bottom:6px;}
+.bdg-month-chart{display:flex;align-items:flex-end;gap:4px;min-height:160px;margin-bottom:6px;}
 .bdg-month-bar:first-child{border-radius:3px 3px 0 0;}
 .bdg-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
 .bdg-leg{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--dim);font-family:var(--fb);font-size:13px;cursor:pointer;opacity:.5;}
@@ -500,7 +500,7 @@ html.ov-open,html.ov-open body{overflow:hidden;}
 .bdg-leg i{display:inline-block;width:8px;height:8px;border-radius:2px;}
 .bdg-month-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
 .bdg-month-bar{width:100%;}
-.bdg-month-lbl{font-size:12px;color:var(--dim);}
+.bdg-month-lbl{font-size:12px;color:var(--dim);text-align:center;line-height:1.25;white-space:nowrap;}
 /* Charges fixes */
 .charge-item{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:5px;margin-bottom:5px;font-size:14px;transition:border-color .15s;}
 .charge-item:hover{border-color:rgba(200,133,90,.3);}
@@ -1342,9 +1342,9 @@ body.light .prevl span[style*="ff8a75"]{color:#a8321c!important;}
 
   <!-- Hero stats -->
   <div class="bdg-hero">
-    <div class="bdg-card total"><div class="slbl">Total annuel</div><div class="sval" id="bdg-total-ann">0</div><div class="ssub">€ / an</div></div>
-    <div class="bdg-card fixes"><div class="slbl">Charges fixes</div><div class="sval" id="bdg-fixes-ann">0</div><div class="ssub">€ / an</div></div>
-    <div class="bdg-card travaux"><div class="slbl">Travaux</div><div class="sval" id="bdg-travaux-ann">0</div><div class="ssub">€ / an</div></div>
+    <div class="bdg-card total"><div class="slbl" id="bdg-total-lbl">Total annuel</div><div class="sval" id="bdg-total-ann">0</div><div class="ssub per">€ / an</div></div>
+    <div class="bdg-card fixes"><div class="slbl">Charges fixes</div><div class="sval" id="bdg-fixes-ann">0</div><div class="ssub per">€ / an</div></div>
+    <div class="bdg-card travaux"><div class="slbl">Travaux</div><div class="sval" id="bdg-travaux-ann">0</div><div class="ssub per">€ / an</div></div>
     <div class="bdg-card entretien" id="bdg-marge-card" title="Rentrées (versements + CAF, réglées dans le simulateur) − charges fixes lissées − dépenses du mois"><div class="slbl" id="bdg-marge-lbl">Marge du mois</div><div class="sval" id="bdg-marge">0</div><div class="ssub" id="bdg-marge-sub">€</div></div>
   </div>
 
@@ -1352,7 +1352,7 @@ body.light .prevl span[style*="ff8a75"]{color:#a8321c!important;}
   <details class="card" id="sim-card" style="padding:12px 14px;margin-bottom:14px;"><summary style="cursor:pointer;list-style:none;font-size:14px;font-weight:600;color:var(--text);">&#129518; Simulateur 2027 <span style="font-weight:400;color:var(--dim);" id="sim-sum"></span></summary><div id="sim-body" style="margin-top:10px;"></div></details>
 
   <!-- Graphe 12 mois -->
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><div class="stit" style="margin:0;">Dépenses sur 12 mois</div><select id="budget-year-sel" onchange="setBudgetYear(this.value)" style="width:auto;padding:4px 8px;font-size:14px;"></select></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><div class="stit" style="margin:0;">Dépenses</div><select id="budget-year-sel" onchange="setBudgetYear(this.value)" style="width:auto;padding:4px 8px;font-size:14px;"></select></div>
   <div class="card" style="padding:14px;margin-bottom:14px;">
     <div class="bdg-month-chart" id="bdg-month-chart"></div>
     <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--dim);" id="bdg-month-lbls"></div>
@@ -4447,7 +4447,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v101';
+var APP_V='v102';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 // Écran ouvert remis à jour après une synchro (sauf si on est en train d'y écrire)
 function refreshView(){var v=_curView,a=document.activeElement,box=g('view-'+v);if(!box||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&box.contains(a)))return;
@@ -4665,14 +4665,24 @@ function renderSubs(){
   });
 }
 
+// 12 derniers mois : s'arrête au mois précédent tant que le mois en cours n'a aucune dépense
+function rollMonths(){
+  var n=new Date(),y=n.getFullYear(),m=n.getMonth(),b=budgetMonth(y,m),e=(b.deps+b.travaux+b.entretien)>0?0:1,L=[];
+  for(var i=11;i>=0;i--){var d=new Date(y,m-i-e,1);L.push({y:d.getFullYear(),m:d.getMonth()});}
+  return L;
+}
 function setBudgetYear(v){
+  budgetRoll=v==='roll';
   budgetYear=parseInt(v)||new Date().getFullYear();
   renderBudget();
 }
 
 function renderBudget(){
-  var curYear=budgetYear;
-  var bd=getBudgetData(curYear);
+  if(budgetRoll)budgetYear=new Date().getFullYear();
+  var curYear=budgetYear,win=budgetRoll?rollMonths():[0,1,2,3,4,5,6,7,8,9,10,11].map(function(m){return {y:curYear,m:m};}),inWin={};
+  win.forEach(function(w){inWin[w.y*12+w.m]=1;});
+  function inW(ds){var d=new Date(ds);return !!inWin[d.getFullYear()*12+d.getMonth()];}
+  var bd=budgetRoll?win.reduce(function(s,w){var b=budgetMonth(w.y,w.m);Object.keys(s).forEach(function(k){s[k]+=b[k];});return s;},{total:0,fixes:0,travaux:0,entretien:0,deps:0}):getBudgetData(curYear);
   var now=new Date();
   // Rendre le sélecteur d'année
   sv('budget-year-sel',function(e){
@@ -4684,8 +4694,8 @@ function renderBudget(){
     tasks.forEach(function(t){if(t.costLast)addY(t.doneDate||t.date);});
     years[new Date().getFullYear()]=true;
     var yl=Object.keys(years).map(function(y){return parseInt(y);}).sort(function(a,b){return b-a;});
-    var opts='';
-    yl.forEach(function(y){opts+='<option value="'+y+'"'+(y===budgetYear?' selected':'')+'>'+y+'</option>';});
+    var opts='<option value="roll"'+(budgetRoll?' selected':'')+'>12 derniers mois</option>';
+    yl.forEach(function(y){opts+='<option value="'+y+'"'+(!budgetRoll&&y===budgetYear?' selected':'')+'>'+y+'</option>';});
     e.innerHTML=opts;
   });
   var MN=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
@@ -4699,7 +4709,10 @@ function renderBudget(){
     sv('bdg-marge-sub',function(e){e.textContent='€ · '+kf(Math.round(M.inn))+' − '+kf(Math.round(M.fix))+' fixes − '+kf(Math.round(M.dep))+' dép.';});})();
   
   var monthly=[];
-  for(var mi=0;mi<12;mi++){var bm=budgetMonth(curYear,mi);bm.m=MN[mi];monthly.push(bm);}
+  win.forEach(function(w){var bm=budgetMonth(w.y,w.m);bm.m=MN[w.m];bm.y=w.y;bm.mi=w.m;monthly.push(bm);});
+  var twoY=win[0].y!==win[11].y;
+  sv('bdg-total-lbl',function(e){e.textContent=budgetRoll?'Total sur 12 mois':'Total annuel';});
+  document.querySelectorAll('.bdg-hero .ssub.per').forEach(function(e){e.textContent=budgetRoll?'€ · '+MN[win[0].m].toLowerCase()+' '+String(win[0].y).slice(2)+' à '+MN[win[11].m].toLowerCase()+' '+String(win[11].y).slice(2):'€ / an';});
   var SER=bdgSeries();
   function shown(m){return (SER.fixes?m.fixes:0)+(SER.travaux?m.travaux:0)+(SER.entretien?m.entretien:0)+(SER.deps?m.deps:0);}
   var maxM=1;monthly.forEach(function(m){var t=shown(m);if(t>maxM)maxM=t;});
@@ -4708,7 +4721,7 @@ function renderBudget(){
     var COL_FIX='#7aadcc',COL_TRV='#f0c060',COL_ENT='#6bbf8e',COL_DEP='#c97eb8';
     function h(v,on){return on?Math.round(v/maxM*BH):0;}
     var hf=h(m.fixes,SER.fixes),ht=h(m.travaux,SER.travaux),he=h(m.entretien,SER.entretien),hd=h(m.deps,SER.deps);
-    var isCur=i===now.getMonth()&&curYear===now.getFullYear();
+    var isCur=m.mi===now.getMonth()&&m.y===now.getFullYear();
     var tot=shown(m);
     var lbl=tot>0?kf(tot):'';
     chartH+='<div class="bdg-month-wrap">'
@@ -4719,7 +4732,7 @@ function renderBudget(){
       +(hd?'<div class="bdg-month-bar" style="height:'+hd+'px;background:'+COL_DEP+';" title="Depenses: '+eu(Math.round(m.deps))+'"></div>':'')
       +(ht?'<div class="bdg-month-bar" style="height:'+ht+'px;background:'+COL_TRV+';" title="Travaux: '+eu(Math.round(m.travaux))+'"></div>':'')
       +'</div>'
-      +'<div class="bdg-month-lbl" style="color:'+(isCur?'var(--cl)':'var(--dim)')+';">'+m.m+'</div>'
+      +'<div class="bdg-month-lbl" style="color:'+(isCur?'var(--cl)':'var(--dim)')+';">'+m.m+(twoY?'<br><span style="font-size:11px;">'+(i===0||m.mi===0?m.y:'&nbsp;')+'</span>':'')+'</div>'
       +'</div>';
   });
   sv('bdg-legend',function(e){
@@ -4735,12 +4748,12 @@ function renderBudget(){
     if(cat==='energie'||cat==='impots')cat='autre';
     if(cat==='internet')cat='abonnement';
     var k=CHARGE_CATS[cat]||'Autre';
-    var v=chargeInYear(ch,curYear);if(!v)return;
+    var v=win.reduce(function(s,w){return s+chargeInMonth(ch,w.y,w.m);},0);if(!v)return;
     if(!cats[k])cats[k]=0;cats[k]+=v;
   });
   if(bd.travaux)cats['Travaux']=(cats['Travaux']||0)+bd.travaux;
   if(bd.entretien)cats['Entretien']=(cats['Entretien']||0)+bd.entretien;
-  depenses.forEach(function(d){if(new Date(d.date).getFullYear()!==curYear||d.cat==='travaux'||d.cat==='entretien')return;var k=DEP_LBL[d.cat]||'Autre';if(!cats[k])cats[k]=0;cats[k]+=d.amount||0;});
+  depenses.forEach(function(d){if(!inW(d.date)||d.cat==='travaux'||d.cat==='entretien')return;var k=DEP_LBL[d.cat]||'Autre';if(!cats[k])cats[k]=0;cats[k]+=d.amount||0;});
   var catKeys=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a];});
   var maxC=1;catKeys.forEach(function(k){if(cats[k]>maxC)maxC=cats[k];});
   var catsH='';
@@ -4756,7 +4769,7 @@ function renderBudget(){
   
   var MNF=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
   var cmi=now.getMonth();
-  var cm=monthly[cmi];
+  var cm=budgetMonth(curYear,cmi);
   var cmH='<div style="font-family:var(--fd);font-size:28px;letter-spacing:-.01em;color:var(--copper);">'+eu(Math.round(cm.total))+'</div>'
     +'<div style="font-size:14px;color:var(--dim);margin-bottom:10px;">'+(curYear===now.getFullYear()?'ce mois':MNF[cmi]+' '+curYear)+'</div>';
   if(cm.fixes)cmH+='<div style="display:flex;justify-content:space-between;font-size:14px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);"><span style="color:var(--dim);">Charges fixes</span><span style="color:var(--blue);">'+eu(Math.round(cm.fixes))+'</span></div>';
@@ -5570,7 +5583,7 @@ var EK='devts_v1';
 var events=[];
 var calViewTab='all';
 var calMode='month';
-var budgetYear=new Date().getFullYear();
+var budgetYear=new Date().getFullYear(),budgetRoll=true;
 var calMonthOffset=0;
 
 function loadEvts(){try{events=JSON.parse(localStorage.getItem(EK))||[];}catch(e){events=[];}}
