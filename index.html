@@ -4177,7 +4177,7 @@ function renderSim(){
   renderPrev();
   var body=g('sim-body');if(!body)return;
   var S=simD(),Y=2027,fix=0,inv=0,creche=0;
-  charges.forEach(function(ch){if(!chargeActive(ch,Y,0))return;var m=chargeAnnual(ch)/12;if(ch.cat==='investissement')inv+=m;else{fix+=m;if(/cr[eè]che/i.test(ch.name||''))creche+=m;}});
+  charges.forEach(function(ch){var na=0;for(var q=0;q<12;q++)if(chargeActive(ch,Y,q))na++;if(!na)return;var m=chargeAnnual(ch)/12*na/12;if(ch.cat==='investissement')inv+=m;else{fix+=m;if(/cr[eè]che/i.test(ch.name||''))creche+=m;}});
   var now=new Date(),st=new Date(now.getFullYear(),now.getMonth()-12,1),en=new Date(now.getFullYear(),now.getMonth(),1),cour=0,trv=0;
   depenses.forEach(function(d){var dt=new Date(d.date);if(dt<st||dt>=en)return;if(d.cat==='travaux'||d.cat==='equipement')trv+=d.amount||0;else cour+=d.amount||0;});
   cour/=12;trv/=12;var hb=prevHab();if(hb)cour=hb;
@@ -4186,8 +4186,8 @@ function renderSim(){
   var h='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">'+(function(b){return [b,b+100,b+200,b+300];})(+foyD().vers||0).map(function(v){return '<button class="fb'+(+S.vers===v?' on':'')+'" data-simv="'+v+'">'+v.toLocaleString('fr-FR')+' € chacun</button>';}).join('')+'</div>'
     +r('Vos versements (×2)',S.vers*2,'+')+r('Allocations familiales',+S.caf||0,'+')
     +(S.ci?r('Crédit d’impôt garde (lissé)',ci,'+','versé avec 1 an de décalage'):'')
-    +r('Charges fixes 2027',fix,'−',creche?'dont crèche '+eu(Math.round(creche)):'')
-    +r('Épargne automatique',inv,'−')+r('Dépenses courantes',cour,'−',hb?'réel des 3 derniers mois, petits travaux compris':'moyenne 12 mois')
+    +r('Charges fixes 2027',fix,'−',creche?'dont crèche '+eu(Math.round(creche))+', lissée sur l’année':'')
+    +r('Épargne automatique',inv,'−')+r('Dépenses courantes',cour,'−',hb?'réel des 3 derniers mois, hors travaux':'moyenne 12 mois')
     +'<div class="mc-row"><span>Travaux prévus / mois</span><span class="v"><input data-simk="trav" inputmode="numeric" value="'+eh(String(S.trav||0))+'" style="width:80px;padding:4px 6px;font-size:14px;text-align:right;"> €</span></div>'
     +'<label style="display:flex;align-items:center;gap:6px;font-size:14px;color:var(--dim);margin:6px 0;"><input type="checkbox" data-simk="ci" style="width:auto;"'+(S.ci?' checked':'')+'> Compter le crédit d’impôt garde</label>'
     +'<div class="mc-row tot"><span>Marge par mois</span><span class="v" style="color:'+(marge>=0?'var(--green)':'var(--red)')+';">'+(marge>=0?'+':'−')+eu(Math.abs(Math.round(marge)))+'</span></div>'
@@ -4447,7 +4447,7 @@ function applySettings(){
   sv('house-name-display',function(e){e.textContent=appSettings.houseName?'\u00b7 '+appSettings.houseName:'';});
 }
 // ══════════ ROBUSTESSE : une erreur d'affichage ne doit jamais bloquer la synchro ══════════
-var APP_V='v102';
+var APP_V='v103';
 function logErr(m){try{localStorage.setItem('domicile_last_err',JSON.stringify({m:String(m).slice(0,300),at:new Date().toLocaleString('fr-FR')}));}catch(e){}}
 // Écran ouvert remis à jour après une synchro (sauf si on est en train d'y écrire)
 function refreshView(){var v=_curView,a=document.activeElement,box=g('view-'+v);if(!box||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&box.contains(a)))return;
@@ -4665,10 +4665,10 @@ function renderSubs(){
   });
 }
 
-// 12 derniers mois : s'arrête au mois précédent tant que le mois en cours n'a aucune dépense
+// 12 derniers mois, mois en cours compris
 function rollMonths(){
-  var n=new Date(),y=n.getFullYear(),m=n.getMonth(),b=budgetMonth(y,m),e=(b.deps+b.travaux+b.entretien)>0?0:1,L=[];
-  for(var i=11;i>=0;i--){var d=new Date(y,m-i-e,1);L.push({y:d.getFullYear(),m:d.getMonth()});}
+  var n=new Date(),y=n.getFullYear(),m=n.getMonth(),L=[];
+  for(var i=11;i>=0;i--){var d=new Date(y,m-i,1);L.push({y:d.getFullYear(),m:d.getMonth()});}
   return L;
 }
 function setBudgetYear(v){
